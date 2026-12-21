@@ -6,6 +6,12 @@
 
 <p align="center">Un asistente de jardinería que funciona entero en el teléfono:<br>sin cuentas, sin claves y sin coste por uso.</p>
 
+<p align="center">
+  <img src="Docs/img/identificar.jpg" alt="Alta de una planta: foto de una azalea y especies propuestas con su porcentaje" width="250">
+  <img src="Docs/img/planta.jpg" alt="Pantalla de un espatifilo con su ficha de cuidados y la conversación" width="250">
+  <img src="Docs/img/modelos.jpg" alt="Pantalla para elegir y descargar el asistente" width="250">
+</p>
+
 ## Qué hace
 
 - 📷 **Identifica la planta** a partir de una foto: encuadras la planta y te propone la especie, entre unas 1.570.
