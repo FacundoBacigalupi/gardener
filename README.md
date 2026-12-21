@@ -1,54 +1,60 @@
-<p align="center">
-  <img src="app/assets/icon.png" alt="Icono de Jardinero: una planta en una maceta sobre fondo verde" width="160">
-</p>
+# Gardener · Jardinero
 
-<h1 align="center">Jardinero · Gardener</h1>
+> 📚 Educational project, built with the help of AI.
 
-<p align="center">Un asistente de jardinería que funciona entero en el teléfono:<br>sin cuentas, sin claves y sin coste por uso.</p>
+<img src="app/assets/icon.png" alt="Gardener icon" width="120">
 
-<p align="center">
-  <img src="Docs/img/identificar.jpg" alt="Alta de una planta: foto de una azalea y especies propuestas con su porcentaje" width="250">
-  <img src="Docs/img/planta.jpg" alt="Pantalla de un espatifilo con su ficha de cuidados y la conversación" width="250">
-  <img src="Docs/img/modelos.jpg" alt="Pantalla para elegir y descargar el asistente" width="250">
-</p>
+Android gardening assistant that runs entirely on the phone: no accounts, no API keys and no cost per use. Built with Expo (React Native). The interface is in Spanish, where the app is called "Jardinero".
 
-## Qué hace
+**[⬇ Download the APK](https://github.com/FacundoBacigalupi/gardener/releases/latest)**
 
-- 📷 **Identifica la planta** a partir de una foto: encuadras la planta y te propone la especie, entre unas 1.570.
-- 🪴 **Guarda tus plantas**, cada una con su historial.
-- 📋 **Muestra fichas de cuidados** con luz, riego, sustrato, temperatura y problemas habituales, para las especies que las tienen.
-- 💬 **Conversa contigo** sobre su estado: le mandas fotos, le cuentas qué ha pasado y te sugiere cómo seguir.
+## Screenshots
 
-Todo se procesa en el móvil. Solo hace falta conexión para descargar el asistente la primera vez.
+<table>
+<tr>
+<td align="center"><img src="Docs/img/identificar.jpg" alt="Adding a plant: photo of an azalea and suggested species with their confidence" width="240"><br>Identification</td>
+<td align="center"><img src="Docs/img/planta.jpg" alt="A peace lily with its care sheet and the conversation" width="240"><br>Plant and chat</td>
+<td align="center"><img src="Docs/img/modelos.jpg" alt="Choosing and downloading the assistant" width="240"><br>Assistant models</td>
+</tr>
+</table>
 
-## Conviene saber
+## Features
 
-La identificación y los consejos pueden equivocarse. Las fichas son una guía general que no ha revisado ningún especialista. No uses la app para decidir si una planta se puede comer o es segura para mascotas.
+- **Plant identification** from a photo, among about 1,570 species
+- **Your plants**, each with its own history
+- **Care sheets** (light, water, soil, temperature and common problems) for the species that have one
+- **Chat** about a plant's condition, with photos
+- **Offline**: a connection is only needed to download the assistant the first time (550 MB to 3.3 GB)
 
-## Cómo está hecho
+## Good to know
 
-| Parte | Tecnología |
+Identification and advice can be wrong. The care sheets are general guidance that no specialist has reviewed. Do not use the app to decide whether a plant is edible or safe for pets.
+
+## Technology
+
+| Layer | Technology |
 |---|---|
-| App | Expo, React Native y TypeScript |
-| Identificación | [Iris 9](https://huggingface.co/brunopaiva15/iris) sobre TensorFlow Lite |
-| Asistente | Qwen3-VL, Gemma 3 o SmolVLM2 sobre llama.cpp (`llama.rn`) |
-| Datos | SQLite en el dispositivo |
+| App | Expo, React Native, TypeScript |
+| Identification | [Iris 9](https://huggingface.co/brunopaiva15/iris) on TensorFlow Lite |
+| Assistant | Qwen3-VL, Gemma 3 or SmolVLM2 on llama.cpp (`llama.rn`) |
+| Database | SQLite on the device |
+| Builds | EAS |
 
-## Probarlo
+## Development
 
-Necesita un *development build* (no funciona en Expo Go). Android es la plataforma probada.
+It does not work in Expo Go; it needs a development build. Android is the tested platform.
 
 ```bash
 cd app
 npm install
-npx eas-cli@latest build --profile development --platform android   # instala el APK que genera
+npx eas-cli@latest build --profile development --platform android   # install the APK it produces
 npm start
 ```
 
-## Documentación
+## Documentation
 
-[Arquitectura](Docs/arquitectura.md) · [Modelos](Docs/modelos.md) · [Datos](Docs/datos.md) · [Desarrollo](Docs/desarrollo.md) · [Estado y pendientes](Docs/estado.md)
+In Spanish: [Architecture](Docs/arquitectura.md) · [Models](Docs/modelos.md) · [Data](Docs/datos.md) · [Development](Docs/desarrollo.md) · [Status and TODO](Docs/estado.md)
 
-## Créditos
+## Credits
 
-Identificación de plantas: modelo Iris 9 de [brunopaiva15](https://huggingface.co/brunopaiva15/iris), licencia CC BY 4.0.
+Plant identification: Iris 9 model by [brunopaiva15](https://huggingface.co/brunopaiva15/iris), licensed CC BY 4.0.

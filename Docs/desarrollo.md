@@ -30,6 +30,15 @@ npx eas-cli@latest build --profile preview --platform android       # APK indepe
 
 Alternativa local: Android Studio + JDK 17 y `npm run android`.
 
+## Publicar una release
+
+Compila el APK `preview` y, cuando termine, sube una etiqueta cuyo mensaje sea su enlace. `.github/workflows/release.yml` lo descarga y lo publica en GitHub con las notas de `.github/release-notes.md`.
+
+```bash
+git tag -a v1.0.0 -m "<enlace al .apk de expo.dev>"
+git push origin v1.0.0
+```
+
 ## ¿Hay que recompilar?
 
 | Cambio | ¿APK nuevo? |
