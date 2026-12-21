@@ -7,11 +7,13 @@ Actualizado el 21 de diciembre de 2026.
 - Alta de plantas, descarga del asistente y chat con foto.
 - Iris 9 en la app: acertó con una azalea (88 %), un espatifilo (73 %) y una lengua de suegra.
 - La ficha de cuidados aparece en la pantalla de la planta.
+- La respuesta continúa al salir de la conversación.
 - Pista de especie del asistente: acertó con un árbol de jade e inventó un nombre con otra planta.
 
 ## Sin probar en el móvil
 
-- Que la respuesta continúe al salir de la conversación, y el botón de reintentar.
+- El APK independiente (`preview`).
+- El botón de reintentar.
 - «Solo guardar».
 - Que el asistente aproveche bien las fichas.
 - El diagnóstico de una planta realmente enferma.

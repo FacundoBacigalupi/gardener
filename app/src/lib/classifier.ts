@@ -1,3 +1,4 @@
+import { Asset } from 'expo-asset';
 import { File } from 'expo-file-system';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import { loadTensorflowModel, type TensorflowModel } from 'react-native-fast-tflite';
@@ -16,9 +17,17 @@ const names: string[] = plantLabels;
 const LOAD = 366;
 const SIZE = 320;
 
+async function loadModel() {
+  // En un APK independiente el asset va dentro del paquete, sin URL, y TFLite
+  // solo sabe abrir URLs: expo-asset lo copia a un archivo.
+  const asset = await Asset.fromModule(require('../../assets/models/iris9.tflite')).downloadAsync();
+  if (!asset.localUri) throw new Error('No se pudo abrir el identificador de plantas.');
+  return loadTensorflowModel({ url: asset.localUri }, []);
+}
+
 function getModel() {
   if (!modelPromise) {
-    modelPromise = loadTensorflowModel(require('../../assets/models/iris9.tflite'), []).catch((e) => {
+    modelPromise = loadModel().catch((e) => {
       modelPromise = null;
       throw e;
     });
