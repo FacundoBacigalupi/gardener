@@ -1,11 +1,12 @@
 import { useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
+import { PlantCropper, type SourcePhoto } from '../components/PlantCropper';
 import { Button, Card } from '../components/ui';
 import { identifyWithAssistant, stopAssistant } from '../lib/assistant';
 import { classifyPlant, type Prediction } from '../lib/classifier';
 import { createPlant } from '../lib/db';
-import { savePhoto } from '../lib/images';
+import { preparePhoto, savePhoto } from '../lib/images';
 import { isGroupReady, useModelState } from '../lib/models';
 import { useAssistant } from '../lib/settings';
 import { commonName, isKnownSpecies, searchSpecies } from '../lib/names';
@@ -27,6 +28,7 @@ export default function NewPlant() {
   const request = useRef(0);
 
   const [photo, setPhoto] = useState<string | null>(null);
+  const [framing, setFraming] = useState<SourcePhoto | null>(null);
   const [busy, setBusy] = useState(false);
   const [preds, setPreds] = useState<Prediction[]>([]);
   const [species, setSpecies] = useState('');
@@ -55,6 +57,18 @@ export default function NewPlant() {
   const take = async () => {
     const uri = await askPhoto();
     if (!uri) return;
+    setBusy(true);
+    try {
+      setFraming(await preparePhoto(uri));
+    } catch (e: any) {
+      Alert.alert('No se pudo usar la foto', String(e?.message ?? e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const identify = async (uri: string) => {
+    setFraming(null);
     setBusy(true);
     try {
       const saved = await savePhoto(uri);
@@ -115,6 +129,7 @@ export default function NewPlant() {
             </View>
           ) : null}
         </Pressable>
+        {framing ? <PlantCropper photo={framing} onDone={identify} onCancel={() => setFraming(null)} /> : null}
         {photo ? <Button title="Cambiar foto" kind="soft" onPress={take} disabled={busy} /> : <Button title="Hacer o elegir foto" onPress={take} disabled={busy} />}
 
         {preds.length > 0 && (

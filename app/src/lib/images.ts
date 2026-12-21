@@ -18,3 +18,13 @@ export async function savePhoto(uri: string, maxSide = 768): Promise<string> {
   await new File(out.uri).copy(dest); // copy es asíncrono
   return dest.uri;
 }
+
+/**
+ * Copia de trabajo para encuadrar: ya girada según la cámara y con un tamaño
+ * manejable, pero con resolución suficiente para recortar una parte.
+ */
+export async function preparePhoto(uri: string, maxSide = 2048) {
+  const ctx = ImageManipulator.manipulate(uri, { maxWidth: maxSide, maxHeight: maxSide });
+  const out = await (await ctx.renderAsync()).saveAsync({ format: SaveFormat.JPEG, compress: 0.95 });
+  return { uri: out.uri, width: out.width, height: out.height };
+}
