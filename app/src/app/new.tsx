@@ -30,28 +30,21 @@ export default function NewPlant() {
   const [busy, setBusy] = useState(false);
   const [preds, setPreds] = useState<Prediction[]>([]);
   const [species, setSpecies] = useState('');
-  // Quién ha puesto la especie. Es un ref además de estado porque el asistente
-  // contesta tarde y no debe pisar lo que ya haya elegido el usuario.
+  // De dónde sale la especie elegida.
   const [source, setSource] = useState<'classifier' | 'assistant' | 'user'>('classifier');
-  const touched = useRef(false);
   const [nickname, setNickname] = useState('');
   const [location, setLocation] = useState(LOCATIONS[0]);
 
   /** Pregunta al asistente en segundo plano; se descarta si la foto cambia. */
-  const askSecondOpinion = async (uri: string, classifierScore: number) => {
+  const askSecondOpinion = async (uri: string) => {
     const id = ++request.current;
     setSecond(null);
     if (!canAsk) return;
     setAsking(true);
     try {
       const r = await identifyWithAssistant(assistant, uri);
-      if (id !== request.current) return;
-      setSecond(r);
-      // Si el clasificador duda, proponemos lo del asistente, pero solo si el nombre existe.
-      if (r && isKnownSpecies(r.species) && classifierScore < 0.4 && !touched.current) {
-        setSpecies(r.species);
-        setSource('assistant');
-      }
+      // Es solo una pista: nunca cambia la elección por su cuenta.
+      if (id === request.current) setSecond(r);
     } catch {
       // Es solo una ayuda: si falla, quedan las candidatas del clasificador.
     } finally {
@@ -70,8 +63,7 @@ export default function NewPlant() {
       setPreds(p);
       setSpecies(p[0]?.label ?? '');
       setSource('classifier');
-      touched.current = false;
-      void askSecondOpinion(saved, p[0]?.score ?? 0);
+      void askSecondOpinion(saved);
     } catch (e: any) {
       Alert.alert('No se pudo identificar', String(e?.message ?? e));
     } finally {
@@ -80,7 +72,6 @@ export default function NewPlant() {
   };
 
   const choose = (name: string, from: 'classifier' | 'assistant' | 'user') => {
-    touched.current = true;
     setSpecies(name);
     setSource(from);
   };
@@ -168,9 +159,9 @@ export default function NewPlant() {
                 </Card>
               </Pressable>
             ))}
-            {top < 0.4 && source === 'classifier' && (
+            {top < 0.5 && source === 'classifier' && (
               <Text style={{ color: t.warn }}>
-                Confianza baja. Prueba con otra foto (hoja y flor de cerca, buena luz) o escribe la especie abajo si la conoces.
+                Confianza baja: puede que no sea ninguna de estas. Prueba con la planta más de cerca y buena luz, o escribe la especie abajo si la conoces.
               </Text>
             )}
 

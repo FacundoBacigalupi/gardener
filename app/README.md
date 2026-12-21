@@ -2,7 +2,7 @@
 
 Asistente de jardinería **100 % en el dispositivo**: sin API keys, sin servidor y sin coste por uso.
 
-1. Haces una foto → un clasificador **TFLite** (Google AIY Plants, ~2.100 especies) identifica la planta.
+1. Haces una foto → un clasificador **TFLite** (Iris 9, ~1.570 especies) identifica la planta.
 2. Cada planta tiene su **ficha e historial** (SQLite local).
 3. Le mandas fotos y le cuentas qué ha pasado → un **modelo de visión + lenguaje** (llama.cpp vía `llama.rn`) analiza el estado y te sugiere cómo seguir, teniendo en cuenta la conversación previa.
 
@@ -24,7 +24,7 @@ npm start                                                          # y abre el A
 
 ## Primer uso
 
-El identificador de plantas (5 MB) **viene incluido en la app**. En la pestaña **Modelos** descargas el asistente; la app te recomienda uno según la RAM de tu móvil (Gemma desde ~7 GB, SmolVLM en el resto):
+El identificador de plantas (9 MB) **viene incluido en la app**. En la pestaña **Modelos** descargas el asistente; la app te recomienda uno según la RAM de tu móvil (Gemma desde ~7 GB, SmolVLM en el resto):
 
 | Asistente | Tamaño | Notas |
 |---|---|---|
@@ -53,6 +53,7 @@ src/lib/
 ## Limitaciones conocidas
 
 - El clasificador identifica **especie**, no **salud**. El estado lo estima el modelo de visión+lenguaje mirando la foto, y los modelos pequeños se equivocan. Un modelo de enfermedades (p. ej. PlantVillage) sería la mejora natural.
-- **Cobertura del clasificador:** el modelo AIY se entrenó sobre todo con plantas silvestres y de jardín. **No incluye muchas plantas de interior populares** (sansevieria, dracaena, potos, espatifilo, filodendro, calatea, begonia, orquídeas, cítricos…). Si no aparece, el usuario puede escribir la especie a mano. La mejora real es un modelo con más cobertura (p. ej. entrenado con PlantNet-300K).
+- **Cobertura del clasificador:** Iris 9 conoce ~1.570 especies. Una planta fuera de ese catálogo se confunde con otra, a veces con mucha confianza. El usuario puede escribir la especie a mano.
+- **Atribución:** Iris 9 es de [brunopaiva15](https://huggingface.co/brunopaiva15/iris), licencia CC BY 4.0.
 - **Nombres comunes** (`src/data/commonNames.json`): ~960 de las 2.101 especies (≈46 %), sacados de GBIF y Wikidata más correcciones manuales. El resto muestra solo el nombre científico. Algunos nombres automáticos pueden ser regionales o poco habituales.
 - En Android la inferencia del LLM va por CPU; en gama baja puede tardar decenas de segundos por respuesta.

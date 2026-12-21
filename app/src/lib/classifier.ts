@@ -8,13 +8,17 @@ export type Prediction = { label: string; score: number };
 
 let modelPromise: Promise<TensorflowModel> | null = null;
 
-// Modelo AIY plants_V1 (5 MB) incluido en la app: funciona sin red desde el primer uso.
-// Etiquetas indexadas por id; la clase 2101 es "background".
+// Iris 9 (9 MB, CC BY 4.0, brunopaiva15) incluido en la app: funciona sin red desde el primer uso.
+// Las etiquetas van en el orden de las salidas del modelo.
 const names: string[] = plantLabels;
+
+// Preprocesado con el que se evaluó el modelo: cuadrado central -> 366 px -> recorte central de 320.
+const LOAD = 366;
+const SIZE = 320;
 
 function getModel() {
   if (!modelPromise) {
-    modelPromise = loadTensorflowModel(require('../../assets/models/plants_V1.tflite'), []).catch((e) => {
+    modelPromise = loadTensorflowModel(require('../../assets/models/iris9.tflite'), []).catch((e) => {
       modelPromise = null;
       throw e;
     });
@@ -22,55 +26,46 @@ function getModel() {
   return modelPromise;
 }
 
-/** Redimensiona a size×size, decodifica el JPEG y devuelve píxeles RGB intercalados. */
-async function toRgb(uri: string, w: number, h: number): Promise<Uint8Array> {
-  const ctx = ImageManipulator.manipulate(uri);
-  ctx.resize({ width: w, height: h });
-  const ref = await ctx.renderAsync();
-  const saved = await ref.saveAsync({ format: SaveFormat.JPEG, compress: 1 });
+/** Prepara la foto y devuelve sus píxeles como RGB float32 en 0..255 (la normalización va dentro del modelo). */
+async function toInput(uri: string): Promise<ArrayBuffer> {
+  const source = await ImageManipulator.manipulate(uri).renderAsync();
+  const side = Math.min(source.width, source.height);
+  const margin = (LOAD - SIZE) / 2;
+
+  const ctx = ImageManipulator.manipulate(source);
+  ctx.crop({
+    originX: Math.floor((source.width - side) / 2),
+    originY: Math.floor((source.height - side) / 2),
+    width: side,
+    height: side,
+  });
+  ctx.resize({ width: LOAD, height: LOAD });
+  ctx.crop({ originX: margin, originY: margin, width: SIZE, height: SIZE });
+  const saved = await (await ctx.renderAsync()).saveAsync({ format: SaveFormat.JPEG, compress: 1 });
+
   const bytes = await new File(saved.uri).bytes();
   const { data } = jpeg.decode(bytes, { useTArray: true, formatAsRGBA: true });
-  const rgb = new Uint8Array(w * h * 3);
-  for (let i = 0, j = 0; i < w * h * 4; i += 4) {
-    rgb[j++] = data[i];
-    rgb[j++] = data[i + 1];
-    rgb[j++] = data[i + 2];
+  const input = new Float32Array(SIZE * SIZE * 3);
+  for (let i = 0, j = 0; i < SIZE * SIZE * 4; i += 4) {
+    input[j++] = data[i];
+    input[j++] = data[i + 1];
+    input[j++] = data[i + 2];
   }
-  return rgb;
+  return input.buffer as ArrayBuffer;
 }
 
-/**
- * Identifica la especie de la foto. Devuelve las `topK` mejores candidatas
- * (sin la clase "background"), con probabilidad normalizada 0..1.
- */
+/** Identifica la especie. Devuelve las `topK` mejores candidatas con su probabilidad (0..1). */
 export async function classifyPlant(uri: string, topK = 3): Promise<Prediction[]> {
   const model = await getModel();
-  const input = model.inputs[0];
-  // Forma NHWC esperada: [1, alto, ancho, 3]
-  const [, h, w] = input.shape.length === 4 ? input.shape : [1, 224, 224, 3];
-  const rgb = await toRgb(uri, w, h);
+  const [out] = await model.run([await toInput(uri)]);
+  const probs = new Float32Array(out);
 
-  let buffer: ArrayBuffer;
-  if (input.dataType === 'float32') {
-    const f = new Float32Array(rgb.length);
-    for (let i = 0; i < rgb.length; i++) f[i] = (rgb[i] - 127.5) / 127.5;
-    buffer = f.buffer as ArrayBuffer;
-  } else {
-    buffer = rgb.buffer.slice(rgb.byteOffset, rgb.byteOffset + rgb.byteLength) as ArrayBuffer;
-  }
+  // Algunas especies ocupan dos salidas (sinónimos): se suman.
+  const byName = new Map<string, number>();
+  for (let i = 0; i < probs.length; i++) byName.set(names[i], (byName.get(names[i]) ?? 0) + probs[i]);
 
-  const [out] = await model.run([buffer]);
-  const outType = model.outputs[0].dataType;
-  const raw = outType === 'float32' ? new Float32Array(out) : new Uint8Array(out);
-  // El modelo AIY cuantizado emite uint8 con escala 1/256.
-  const scale = outType === 'float32' ? 1 : 256;
-
-  const scored: Prediction[] = [];
-  for (let i = 0; i < raw.length; i++) {
-    const label = names[i];
-    if (!label || label.toLowerCase() === 'background') continue;
-    scored.push({ label, score: raw[i] / scale });
-  }
-  scored.sort((a, b) => b.score - a.score);
-  return scored.slice(0, topK);
+  return [...byName]
+    .map(([label, score]) => ({ label, score }))
+    .sort((a, b) => b.score - a.score)
+    .slice(0, topK);
 }

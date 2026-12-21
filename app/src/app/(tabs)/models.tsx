@@ -114,6 +114,10 @@ export default function Models() {
           </Card>
         );
       })}
+
+      <Text style={{ color: t.muted, fontSize: 12, marginTop: 8 }}>
+        Identificación de plantas: modelo Iris 9 de brunopaiva15, licencia CC BY 4.0 (huggingface.co/brunopaiva15/iris).
+      </Text>
     </ScrollView>
   );
 }
