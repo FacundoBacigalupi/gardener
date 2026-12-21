@@ -21,7 +21,7 @@ El engranaje flotante es el menú de desarrollo; no aparece en los APK `preview`
 
 ## Compilar con EAS
 
-Proyecto `@breasky/gardener`.
+Proyecto `@facundobacigalupi/gardener`.
 
 ```bash
 npx eas-cli@latest build --profile development --platform android   # para desarrollar
