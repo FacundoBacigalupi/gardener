@@ -12,13 +12,14 @@
       "bundleIdentifier": "com.gardener.app",
       "infoPlist": {
         "NSCameraUsageDescription": "Gardener usa la cámara para identificar tus plantas y revisar su estado.",
-        "NSPhotoLibraryUsageDescription": "Gardener necesita acceder a tus fotos para analizar tus plantas."
+        "NSPhotoLibraryUsageDescription": "Gardener necesita acceder a tus fotos para analizar tus plantas.",
+        "CFBundleAllowMixedLocalizations": true
       }
     },
     "android": {
       "package": "com.gardener.app",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#2E7D4F",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -62,6 +63,9 @@
         "projectId": "e73f0b52-72c9-4115-b249-5f0e15e0280e"
       }
     },
-    "owner": "breasky"
+    "owner": "breasky",
+    "locales": {
+      "es": "./locales/es.json"
+    }
   }
 }

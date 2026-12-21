@@ -1,0 +1,8 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "Jardinero"
+  },
+  "android": {
+    "app_name": "Jardinero"
+  }
+}
