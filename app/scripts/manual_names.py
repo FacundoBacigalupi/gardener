@@ -1,6 +1,6 @@
-"""Correcciones manuales de nombres comunes. Se ejecuta después de gbif_names.py.
+"""Manual fixes for common names. Run after gbif_names.py.
 
-Uso: python scripts/manual_names.py src/data
+Usage: python scripts/manual_names.py src/data
 """
 import json, sys
 

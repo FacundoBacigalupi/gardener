@@ -4,7 +4,7 @@ export type CareSheet = { light: string; water: string; soil: string; temp: stri
 
 const sheets = careSheets as Record<string, CareSheet>;
 
-/** Ficha de la especie o, si no hay, la de su género. Guía general, no revisada por un especialista. */
+/** Sheet for the species or, failing that, its genus. General guidance, not reviewed by a specialist. */
 export function careSheet(species: string): CareSheet | null {
   const name = species.trim();
   return sheets[name] ?? sheets[name.split(' ')[0]] ?? null;

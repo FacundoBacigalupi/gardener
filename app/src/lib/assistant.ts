@@ -11,8 +11,8 @@ let loading: Promise<LlamaContext> | null = null;
 let loadingId: string | null = null;
 
 /**
- * Detecta que el modelo ha entrado en bucle (una misma frase larga por tercera vez)
- * y devuelve el texto recortado antes de la primera repetición; si no, null.
+ * Detects that the model is looping (the same long sentence for the third time)
+ * and returns the text trimmed before the first repetition; otherwise null.
  */
 export function cutLoop(text: string): string | null {
   const seen = new Map<string, number[]>();
@@ -28,7 +28,7 @@ export function cutLoop(text: string): string | null {
   return null;
 }
 
-/** Carga (o reutiliza) el modelo de visión+lenguaje. Puede tardar unos segundos la primera vez. */
+/** Loads (or reuses) the vision+language model. May take a few seconds the first time. */
 export async function loadAssistant(opt: AssistantOption): Promise<LlamaContext> {
   if (ctx && loadedId === opt.id) return ctx;
   if (loading && loadingId === opt.id) return loading;
@@ -39,7 +39,7 @@ export async function loadAssistant(opt: AssistantOption): Promise<LlamaContext>
       model: nativePath(opt.model),
       n_ctx: 4096,
       n_gpu_layers: Platform.OS === 'ios' ? 99 : 0,
-      ctx_shift: false, // obligatorio con multimodal
+      ctx_shift: false, // required for multimodal
     });
     const ok = await c.initMultimodal({ path: nativePath(opt.mmproj), use_gpu: Platform.OS === 'ios' });
     if (!ok) {
@@ -70,14 +70,14 @@ export async function releaseAssistant() {
   }
 }
 
-// Prompt deliberadamente corto: los modelos pequeños repiten las instrucciones largas
-// en vez de seguirlas.
+// Deliberately short prompt: small models repeat long instructions
+// instead of following them.
 export function systemPrompt(plant: Plant, withCare = false) {
   const common = commonName(plant.species);
   const name = common ? `${common.split(',')[0]} (${plant.species})` : plant.species;
-  // Con poca confianza no damos la especie por cierta.
+  // With low confidence the species is not taken for granted.
   const doubtful = plant.confidence !== 0 && plant.confidence < 0.4;
-  // Con una especie dudosa la ficha podría ser la de otra planta.
+  // With a doubtful species the sheet could belong to another plant.
   const care = withCare && !doubtful ? careSheet(plant.species) : null;
   return [
     'Eres un jardinero experto. Respondes en español, de forma breve y sin repetirte.',
@@ -111,8 +111,8 @@ export function buildMessages(
     content: (e.image_uri ? '[Foto enviada] ' : '') + e.text.slice(0, 700),
   }));
   const text = userText.trim() || '¿Cómo está mi planta y qué debo hacer?';
-  // Si una foto anterior se quedó sin respuesta, se envía con este mensaje:
-  // sin ella el modelo describe una imagen que no ha visto.
+  // If an earlier photo got no reply, it is sent with this message:
+  // without it the model describes an image it has not seen.
   for (let i = history.length - 1; !imageUri && i >= 0 && history[i].role === 'user'; i--) {
     imageUri = history[i].image_uri;
   }
@@ -125,8 +125,8 @@ export function buildMessages(
         ],
       }
     : { role: 'user', content: text };
-  // Los modelos pequeños exigen alternancia estricta user/assistant: descartamos
-  // asistentes iniciales huérfanos y mensajes consecutivos del mismo rol.
+  // Small models require strict user/assistant alternation: drop
+  // leading orphan assistant messages and consecutive messages with the same role.
   const cleaned: ChatMsg[] = [];
   for (const m of past) {
     if (cleaned.length === 0 && m.role === 'assistant') continue;
@@ -137,12 +137,12 @@ export function buildMessages(
   return [{ role: 'system', content: systemPrompt(plant, withCare) }, ...cleaned, user];
 }
 
-// El contexto de llama.cpp no admite dos peticiones a la vez: se encolan.
+// The llama.cpp context does not accept two requests at once: they are queued.
 let queue: Promise<unknown> = Promise.resolve();
 
 export type Request<T> = { promise: Promise<T | null>; cancel: () => void };
 
-/** Encola un trabajo. Cancelarlo solo detiene ese, no el que esté usando el modelo en ese momento. */
+/** Queues a job. Cancelling it stops only that one, not whichever is using the model. */
 function enqueue<T>(work: (cancelled: () => boolean) => Promise<T | null>): Request<T> {
   let cancelled = false;
   let running = false;
@@ -167,8 +167,8 @@ function enqueue<T>(work: (cancelled: () => boolean) => Promise<T | null>): Requ
 }
 
 /**
- * Pide al modelo de visión que nombre la especie. Devuelve "Género especie"
- * (o solo el género) y el nombre común si lo da, o null si no responde algo útil.
+ * Asks the vision model to name the species. Returns "Genus species"
+ * (or just the genus) and the common name if given, or null if nothing useful.
  */
 export function identifyWithAssistant(
   opt: AssistantOption,

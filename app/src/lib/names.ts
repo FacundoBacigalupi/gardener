@@ -3,12 +3,12 @@ import plantLabels from '../data/plantLabels.json';
 
 const dict = commonNames as Record<string, string>;
 
-/** Nombre común en español (si lo conocemos) para un nombre científico. */
+/** Spanish common name (if known) for a scientific name. */
 export function commonName(scientific: string): string | null {
   return dict[scientific.trim()] ?? null;
 }
 
-/** "Costilla de Adán (Monstera deliciosa)" o solo el científico si no hay nombre común. */
+/** "Costilla de Adán (Monstera deliciosa)", or just the scientific name without a common one. */
 export function displaySpecies(scientific: string): string {
   const c = commonName(scientific);
   return c ? `${c.split(',')[0]} (${scientific})` : scientific;
@@ -21,12 +21,12 @@ const index = (plantLabels as string[])
 
 const known = new Set(index.map((e) => e.species));
 
-/** Si el nombre científico está en el catálogo (los modelos a veces se los inventan). */
+/** Whether the scientific name is in the catalog (models sometimes make them up). */
 export function isKnownSpecies(scientific: string) {
   return known.has(scientific.trim());
 }
 
-/** Busca entre las especies conocidas por nombre científico o común, sin acentos. */
+/** Searches known species by scientific or common name, ignoring accents. */
 export function searchSpecies(query: string, limit = 6): string[] {
   const q = plain(query.trim());
   if (q.length < 3) return [];

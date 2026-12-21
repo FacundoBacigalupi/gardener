@@ -5,7 +5,7 @@ export type RemoteFile = {
   key: string;
   filename: string;
   url: string;
-  /** Tamaño aproximado en MB; se usa para validar la descarga y mostrar al usuario. */
+  /** Approximate size in MB; used to validate the download and show it to the user. */
   sizeMB: number;
 };
 
@@ -21,7 +21,7 @@ const SMOL = 'https://huggingface.co/ggml-org/SmolVLM2-500M-Video-Instruct-GGUF/
 const QWEN = 'https://huggingface.co/ggml-org/Qwen3-VL-2B-Instruct-GGUF/resolve/main';
 const GEMMA = 'https://huggingface.co/ggml-org/gemma-3-4b-it-GGUF/resolve/main';
 
-/** Modelos de visión + lenguaje que corren 100 % en el dispositivo (llama.cpp). */
+/** Vision + language models that run 100% on the device (llama.cpp). */
 export const ASSISTANTS: AssistantOption[] = [
   {
     id: 'smolvlm2-500m',
@@ -106,7 +106,7 @@ export function fileOf(f: RemoteFile) {
   return new File(modelsDir(), f.filename);
 }
 
-/** Ruta nativa (sin esquema file://) que esperan llama.cpp y TFLite. */
+/** Native path (without the file:// scheme) that llama.cpp and TFLite expect. */
 export function nativePath(f: RemoteFile) {
   return fileOf(f).uri.replace(/^file:\/\//, '');
 }
@@ -115,7 +115,7 @@ function looksComplete(f: RemoteFile, file: File) {
   return file.exists && (file.size ?? 0) >= f.sizeMB * 1_000_000 * 0.9;
 }
 
-/** Revisa en disco qué modelos están ya descargados. Llamar al arrancar. */
+/** Checks on disk which models are already downloaded. Call on startup. */
 export function refreshModelStatus() {
   for (const f of ALL_FILES) {
     if (state[f.key].status === 'downloading') continue;
@@ -156,7 +156,7 @@ export async function downloadFile(f: RemoteFile): Promise<void> {
 
 export function cancelDownload(f: RemoteFile) {
   const t = tasks.get(f.key);
-  // Marcamos como "missing" antes de cancelar para distinguir cancelación de error.
+  // Mark as "missing" before cancelling to tell a cancellation from an error.
   setState(f.key, { status: 'missing', progress: 0 });
   t?.cancel();
 }

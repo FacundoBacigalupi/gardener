@@ -1,4 +1,4 @@
-/** Los modelos responden con Markdown (negritas, cursivas, títulos) y la app muestra texto plano. */
+/** Models reply in Markdown (bold, italics, headings) and the app shows plain text. */
 export function plainText(s: string): string {
   return s.replace(/\*+/g, '').replace(/^#+\s*/gm, '');
 }

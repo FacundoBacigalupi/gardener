@@ -42,7 +42,7 @@ export default function PlantScreen() {
     void getPlant(plantId).then(setPlant);
   }, [plantId]);
 
-  // Se relee la conversación al empezar y al terminar cada respuesta.
+  // The conversation is reloaded when each reply starts and ends.
   useEffect(() => {
     void listEntries(plantId).then((e) => {
       setEntries(e);
@@ -62,7 +62,7 @@ export default function PlantScreen() {
     [plant, assistant],
   );
 
-  // Primer análisis automático justo después de dar de alta la planta, si se pidió.
+  // First automatic analysis right after adding the plant, if requested.
   useEffect(() => {
     if (first === '1' && loaded && plant?.cover_uri && entries.length === 0 && ready && !job && !autoRan.current) {
       autoRan.current = true;

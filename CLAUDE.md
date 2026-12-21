@@ -1,40 +1,42 @@
 # Gardener (Jardinero)
 
-App móvil de jardinería: foto de una planta → especie, ficha de cuidados y un asistente que opina sobre su estado. **Todo corre en el teléfono.**
+Mobile gardening app: photo of a plant → species, care sheet and an assistant that comments on its condition. **Everything runs on the phone.**
 
-## Reglas del proyecto
+## Project rules
 
-- **Sin API keys, sin servidor, sin coste por uso.** Es el requisito que define el proyecto: no propongas servicios en la nube como parte del flujo.
-- La interfaz, los mensajes, los comentarios y los commits van en **español**.
-- La especie la decide el **clasificador**, no el modelo de lenguaje. Lo que diga el asistente sobre la especie es una pista sin verificar.
-- No presentes como seguro lo que no lo es (especie, diagnóstico, fichas).
-- Antes de usar una API de Expo, consulta la documentación de la versión instalada (ver [app/AGENTS.md](app/AGENTS.md)).
+- **No API keys, no server, no cost per use.** This requirement defines the project: do not propose cloud services as part of the flow.
+- Commits, code comments and repository files go in **English**. The app's interface and the assistant prompts are in Spanish.
+- The **classifier** decides the species, not the language model. What the assistant says about the species is an unverified hint.
+- Do not present as certain what is not (species, diagnosis, care sheets).
+- Before using an Expo API, check the documentation of the installed version (see [app/AGENTS.md](app/AGENTS.md)).
 
-## Dónde está cada cosa
+## Where things are
 
-El código vive en `app/` (Expo + React Native + TypeScript). El repositorio git está en la raíz.
+The code lives in `app/` (Expo + React Native + TypeScript). The git repository is at the root.
 
-| Documento | Contenido |
+| Document | Contents |
 |---|---|
-| [Docs/arquitectura.md](Docs/arquitectura.md) | Pantallas, módulos, flujos y base de datos |
-| [Docs/modelos.md](Docs/modelos.md) | Clasificador y asistentes, preprocesado y límites |
-| [Docs/datos.md](Docs/datos.md) | Especies, nombres, fichas e icono: origen y cómo regenerarlos |
-| [Docs/desarrollo.md](Docs/desarrollo.md) | Instalar, probar, compilar y problemas conocidos |
-| [Docs/estado.md](Docs/estado.md) | Qué está probado, qué no y qué falta |
+| [Docs/en/architecture.md](Docs/en/architecture.md) | Screens, modules, flows and database |
+| [Docs/en/models.md](Docs/en/models.md) | Classifier and assistants, preprocessing and limits |
+| [Docs/en/data.md](Docs/en/data.md) | Species, names, care sheets and icon: source and regeneration |
+| [Docs/en/development.md](Docs/en/development.md) | Install, test, build and known issues |
+| [Docs/en/status.md](Docs/en/status.md) | What is tested, what is not and what is missing |
 
-## Comandos (desde `app/`)
+The Spanish versions are in `Docs/`.
+
+## Commands (from `app/`)
 
 ```bash
-npm start                       # servidor de desarrollo para el development build
-npx tsc --noEmit                # comprobación de tipos
-npx expo export --platform android --output-dir <tmp>   # comprueba que empaqueta
-npx expo-doctor                 # configuración y dependencias
+npm start                       # dev server for the development build
+npx tsc --noEmit                # type check
+npx expo export --platform android --output-dir <tmp>   # checks that it bundles
+npx expo-doctor                 # configuration and dependencies
 ```
 
-No hay tests automáticos: comprueba tipos y empaquetado, y di claramente lo que no se ha probado en un móvil.
+There are no automated tests: check types and bundling, and say clearly what has not been tried on a phone.
 
-## Al cambiar algo
+## When changing something
 
-- Actualiza el documento de `Docs/` que corresponda, en español y en inglés (`Docs/en/`). Lo mismo con `README.md` (inglés) y `README.es.md`.
-- Commits pequeños, uno por tema.
-- `android/` e `ios/` son generados: no los edites ni los subas. La configuración nativa va en `app/app.json`.
+- Update the matching document in both languages (`Docs/` and `Docs/en/`). Same for `README.md` (English) and `README.es.md`.
+- Small commits, one per topic.
+- `android/` and `ios/` are generated: do not edit or commit them. Native configuration goes in `app/app.json`.

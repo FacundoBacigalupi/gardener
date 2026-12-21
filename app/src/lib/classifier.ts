@@ -9,17 +9,17 @@ export type Prediction = { label: string; score: number };
 
 let modelPromise: Promise<TensorflowModel> | null = null;
 
-// Iris 9 (9 MB, CC BY 4.0, brunopaiva15) incluido en la app: funciona sin red desde el primer uso.
-// Las etiquetas van en el orden de las salidas del modelo.
+// Iris 9 (9 MB, CC BY 4.0, brunopaiva15) bundled in the app: works offline from the first use.
+// Labels follow the order of the model outputs.
 const names: string[] = plantLabels;
 
-// Preprocesado con el que se evaluó el modelo: cuadrado central -> 366 px -> recorte central de 320.
+// Preprocessing the model was evaluated with: center square -> 366 px -> 320 center crop.
 const LOAD = 366;
 const SIZE = 320;
 
 async function loadModel() {
-  // En un APK independiente el asset va dentro del paquete, sin URL, y TFLite
-  // solo sabe abrir URLs: expo-asset lo copia a un archivo.
+  // In a standalone APK the asset is inside the package, without a URL, and TFLite
+  // can only open URLs: expo-asset copies it to a file.
   const asset = await Asset.fromModule(require('../../assets/models/iris9.tflite')).downloadAsync();
   if (!asset.localUri) throw new Error('No se pudo abrir el identificador de plantas.');
   return loadTensorflowModel({ url: asset.localUri }, []);
@@ -35,7 +35,7 @@ function getModel() {
   return modelPromise;
 }
 
-/** Prepara la foto y devuelve sus píxeles como RGB float32 en 0..255 (la normalización va dentro del modelo). */
+/** Prepares the photo and returns its pixels as float32 RGB in 0..255 (normalization is inside the model). */
 async function toInput(uri: string): Promise<ArrayBuffer> {
   const source = await ImageManipulator.manipulate(uri).renderAsync();
   const side = Math.min(source.width, source.height);
@@ -63,7 +63,7 @@ async function toInput(uri: string): Promise<ArrayBuffer> {
   return input.buffer as ArrayBuffer;
 }
 
-/** Identifica la especie. Devuelve las `topK` mejores candidatas con su probabilidad (0..1). */
+/** Identifies the species. Returns the `topK` best candidates with their probability (0..1). */
 export async function classifyPlant(uri: string, topK = 3): Promise<Prediction[]> {
   const model = await getModel();
   const [out] = await model.run([await toInput(uri)]);

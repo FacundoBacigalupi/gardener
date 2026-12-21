@@ -1,19 +1,19 @@
-Primera versión de **Jardinero**: un asistente de jardinería que funciona entero en el teléfono, sin cuentas, sin claves y sin coste por uso.
+First version of **Gardener** ("Jardinero"): a gardening assistant that runs entirely on the phone, with no accounts, no keys and no cost per use. The interface is in Spanish.
 
-## Incluye
+## Includes
 
-- Identificación de unas 1.570 especies a partir de una foto, con encuadre de la planta.
-- Historial por planta y fichas de cuidados para parte de las especies.
-- Asistente local (se descarga desde la app, de 550 MB a 3,3 GB) para preguntar por el estado de tus plantas.
+- Identification of about 1,570 species from a photo, with plant framing.
+- A history per plant and care sheets for some species.
+- A local assistant (downloaded from the app, 550 MB to 3.3 GB) to ask about your plants.
 
-## Instalar (Android 8 o superior)
+## Install (Android 8 or later)
 
-Descarga el `.apk` de abajo en el móvil y ábrelo. Android pedirá permiso para instalar apps de fuentes desconocidas.
+Download the `.apk` below on your phone and open it. Android will ask permission to install apps from unknown sources.
 
-## Conviene saber
+## Good to know
 
-La identificación y los consejos pueden equivocarse, y las fichas no las ha revisado ningún especialista. No uses la app para decidir si una planta se puede comer o es segura para mascotas.
+Identification and advice can be wrong, and no specialist has reviewed the care sheets. Do not use the app to decide whether a plant is edible or safe for pets.
 
-## Créditos
+## Credits
 
-Identificación: modelo Iris 9 de [brunopaiva15](https://huggingface.co/brunopaiva15/iris), licencia CC BY 4.0.
+Identification: Iris 9 model by [brunopaiva15](https://huggingface.co/brunopaiva15/iris), licensed CC BY 4.0.

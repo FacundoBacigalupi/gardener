@@ -4,7 +4,7 @@ import { careSheet } from '../lib/care';
 import { useTheme } from '../lib/theme';
 import { Card } from './ui';
 
-/** Ficha de cuidados plegable. No muestra nada si no tenemos datos de esa planta. */
+/** Collapsible care sheet. Renders nothing if there is no data for the plant. */
 export function CareCard({ species, doubtful }: { species: string; doubtful: boolean }) {
   const t = useTheme();
   const [open, setOpen] = useState(false);

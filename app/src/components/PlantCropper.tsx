@@ -6,7 +6,7 @@ import { Button } from './ui';
 
 export type SourcePhoto = { uri: string; width: number; height: number };
 
-/** Cuadro de recorte en coordenadas de la imagen tal como se ve en pantalla. */
+/** Crop square in the coordinates of the image as shown on screen. */
 type Frame = { x: number; y: number; size: number };
 
 const MIN_SIZE = 80;
@@ -23,8 +23,8 @@ function clamp(f: Frame, w: number, h: number): Frame {
 const resized = (f: Frame, size: number): Frame => ({ x: f.x - (size - f.size) / 2, y: f.y - (size - f.size) / 2, size });
 
 /**
- * El usuario encuadra la planta antes de identificarla: el clasificador acierta
- * mucho más cuando la planta llena la foto que con pared y macetas alrededor.
+ * The user frames the plant before identifying it: the classifier is right
+ * far more often when the plant fills the photo than with wall and pots around.
  */
 export function PlantCropper({ photo, onDone, onCancel }: { photo: SourcePhoto; onDone: (uri: string) => void; onCancel: () => void }) {
   const insets = useSafeAreaInsets();
@@ -35,11 +35,11 @@ export function PlantCropper({ photo, onDone, onCancel }: { photo: SourcePhoto; 
   const scale = area ? Math.min(area.width / photo.width, area.height / photo.height) : 0;
   const w = photo.width * scale;
   const h = photo.height * scale;
-  // Hasta que el usuario toque: el cuadrado central más grande posible.
+  // Until the user touches: the largest possible center square.
   const side = Math.min(w, h);
   const current: Frame = frame ?? { x: (w - side) / 2, y: (h - side) / 2, size: side };
 
-  // El gesto se crea una sola vez, así que lee los valores vigentes desde un ref.
+  // The gesture is created once, so it reads the current values from a ref.
   const live = useRef({ current, w, h });
   live.current = { current, w, h };
   const start = useRef<{ frame: Frame; dx: number; dy: number; distance: number }>({ frame: current, dx: 0, dy: 0, distance: 0 });
@@ -56,7 +56,7 @@ export function PlantCropper({ photo, onDone, onCancel }: { photo: SourcePhoto; 
         const touches = e.nativeEvent.touches;
         const distance = touches.length > 1 ? Math.hypot(touches[0].pageX - touches[1].pageX, touches[0].pageY - touches[1].pageY) : 0;
         const { current: now, w: maxW, h: maxH } = live.current;
-        // Al poner o quitar un dedo se toma una nueva referencia para que el cuadro no salte.
+        // Adding or lifting a finger takes a new reference so the square does not jump.
         if (touches.length !== fingers.current) {
           fingers.current = touches.length;
           start.current = { frame: now, dx: g.dx, dy: g.dy, distance };

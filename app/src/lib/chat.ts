@@ -5,8 +5,8 @@ import { addEntry, listEntries, type Entry, type Plant } from './db';
 import type { AssistantOption } from './models';
 
 /**
- * Las respuestas se generan aquí y no en la pantalla: así continúan aunque el
- * usuario salga de la conversación, y al volver se ve por dónde van.
+ * Replies are generated here and not on the screen: they continue even if the
+ * user leaves the conversation, and on return their progress is visible.
  */
 export type ChatJob = { phase: 'loading' | 'thinking' | 'streaming'; stream: string };
 
@@ -31,7 +31,7 @@ export function useChatJob(plantId: number): ChatJob | undefined {
   );
 }
 
-/** Detiene la respuesta. Con `discard` no se guarda ni lo que ya estuviera escrito. */
+/** Stops the reply. With `discard`, not even the text already written is saved. */
 export function cancelReply(plantId: number, discard = false) {
   cancels.get(plantId)?.(discard);
 }
@@ -73,7 +73,7 @@ function generate(plant: Plant, assistant: AssistantOption, history: Entry[], te
   })();
 }
 
-/** Guarda el mensaje del usuario y pone en marcha la respuesta. Devuelve false si ya había una en curso. */
+/** Saves the user's message and starts the reply. Returns false if one was already running. */
 export async function sendMessage(plant: Plant, assistant: AssistantOption, text: string, photoUri: string | null) {
   if (starting.has(plant.id) || jobs.has(plant.id)) return false;
   starting.add(plant.id);
@@ -87,7 +87,7 @@ export async function sendMessage(plant: Plant, assistant: AssistantOption, text
   }
 }
 
-/** Vuelve a pedir respuesta al último mensaje, si se quedó sin ella (p. ej. al cerrar la app). */
+/** Asks again for a reply to the last message if it got none (e.g. the app was closed). */
 export async function retryLast(plant: Plant, assistant: AssistantOption) {
   if (starting.has(plant.id) || jobs.has(plant.id)) return;
   starting.add(plant.id);

@@ -1,6 +1,6 @@
-"""Completa desde GBIF los nombres en español que falten.
+"""Fills in missing Spanish names from GBIF.
 
-Uso: python scripts/gbif_names.py src/data
+Usage: python scripts/gbif_names.py src/data
 """
 import json, sys, collections, urllib.request, urllib.parse
 from concurrent.futures import ThreadPoolExecutor
@@ -30,6 +30,6 @@ for s, v in res:
     if v:
         names[s] = v[0].upper() + v[1:]; n += 1
 json.dump(names, open(data + '/commonNames.json', 'w', encoding='utf-8', newline='\n'), ensure_ascii=False, indent=0)
-print('nuevos', n, 'cobertura', sum(s in names for s in set(species)), '/', len(set(species)))
+print('new', n, 'coverage', sum(s in names for s in set(species)), '/', len(set(species)))
 for s in ['Crassula ovata','Portulacaria afra','Graptopetalum paraguayense','Epipremnum aureum','Dracaena trifasciata','Monstera deliciosa','Spathiphyllum wallisii','Aloe vera','Ficus elastica','Chlorophytum comosum','Zamioculcas zamiifolia','Solanum lycopersicum','Ocimum basilicum','Rosa chinensis','Hydrangea macrophylla','Pachira aquatica']:
-    print(' ', s, '->', names.get(s), '' if s in species else '(no está)')
+    print(' ', s, '->', names.get(s), '' if s in species else '(missing)')

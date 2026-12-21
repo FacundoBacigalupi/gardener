@@ -18,7 +18,7 @@ export async function pickPhoto(source: 'camera' | 'library'): Promise<string | 
   return res.canceled ? null : res.assets[0].uri;
 }
 
-/** Pregunta cámara/galería y devuelve la URI elegida. */
+/** Asks camera or gallery and returns the chosen URI. */
 export function askPhoto(): Promise<string | null> {
   return new Promise((resolve) => {
     Alert.alert(

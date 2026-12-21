@@ -21,7 +21,7 @@ export default function NewPlant() {
   const insets = useSafeAreaInsets();
   const assistant = useAssistant();
   const models = useModelState();
-  // SmolVLM es demasiado pequeño para reconocer especies: solo preguntamos a los mayores.
+  // SmolVLM is too small to recognize species: only the larger ones are asked.
   const canAsk = assistant.id !== 'smolvlm2-500m' && isGroupReady([assistant.model, assistant.mmproj], models);
   const [second, setSecond] = useState<{ species: string; common: string | null } | null>(null);
   const [asking, setAsking] = useState(false);
@@ -33,12 +33,12 @@ export default function NewPlant() {
   const [busy, setBusy] = useState(false);
   const [preds, setPreds] = useState<Prediction[]>([]);
   const [species, setSpecies] = useState('');
-  // De dónde sale la especie elegida.
+  // Where the chosen species comes from.
   const [source, setSource] = useState<'classifier' | 'assistant' | 'user'>('classifier');
   const [nickname, setNickname] = useState('');
   const [location, setLocation] = useState(LOCATIONS[0]);
 
-  /** Pregunta al asistente en segundo plano; se descarta si la foto cambia. */
+  /** Asks the assistant in the background; discarded if the photo changes. */
   const askSecondOpinion = async (uri: string) => {
     const id = ++request.current;
     hint.current?.();
@@ -49,10 +49,10 @@ export default function NewPlant() {
       const pending = identifyWithAssistant(assistant, uri);
       hint.current = pending.cancel;
       const r = await pending.promise;
-      // Es solo una pista: nunca cambia la elección por su cuenta.
+      // Only a hint: it never changes the choice on its own.
       if (id === request.current) setSecond(r);
     } catch {
-      // Es solo una ayuda: si falla, quedan las candidatas del clasificador.
+      // Only an aid: if it fails, the classifier candidates remain.
     } finally {
       if (id === request.current) setAsking(false);
     }
@@ -96,10 +96,10 @@ export default function NewPlant() {
 
   const save = async (analyze: boolean) => {
     if (!photo) return;
-    request.current++; // la pista ya no interesa
+    request.current++; // the hint no longer matters
     hint.current?.();
     const name = species.trim() || 'Planta sin identificar';
-    // Convención de la base de datos: >0 clasificador, 0 usuario, -1 asistente.
+    // Database convention: >0 classifier, 0 user, -1 assistant.
     const conf = source === 'assistant' ? -1 : source === 'classifier' ? (preds.find((x) => x.label === species)?.score ?? 0) : 0;
     const id = await createPlant({
       nickname: nickname.trim() || (commonName(name)?.split(',')[0] ?? name),

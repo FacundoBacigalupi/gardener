@@ -2,26 +2,26 @@ import { Directory, File, Paths } from 'expo-file-system';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 
 /**
- * Reduce la foto (lado largo ≤ maxSide) y la guarda en el almacenamiento
- * persistente de la app. Las URIs del selector/cámara viven en caché y el
- * sistema puede borrarlas.
+ * Shrinks the photo (long side ≤ maxSide) and saves it to the app's persistent
+ * storage. Picker/camera URIs live in the cache and the
+ * system may delete them.
  */
 export async function savePhoto(uri: string, maxSide = 768): Promise<string> {
-  // maxWidth/maxHeight reducen la imagen al decodificarla: una foto de 12 MP
-  // nunca se carga entera en memoria.
+  // maxWidth/maxHeight shrink the image while decoding: a 12 MP photo
+  // is never fully loaded into memory.
   const ctx = ImageManipulator.manipulate(uri, { maxWidth: maxSide, maxHeight: maxSide });
   const out = await (await ctx.renderAsync()).saveAsync({ format: SaveFormat.JPEG, compress: 0.85 });
 
   const dir = new Directory(Paths.document, 'photos');
   dir.create({ idempotent: true, intermediates: true });
   const dest = new File(dir, `${Date.now()}.jpg`);
-  await new File(out.uri).copy(dest); // copy es asíncrono
+  await new File(out.uri).copy(dest); // copy is asynchronous
   return dest.uri;
 }
 
 /**
- * Copia de trabajo para encuadrar: ya girada según la cámara y con un tamaño
- * manejable, pero con resolución suficiente para recortar una parte.
+ * Working copy for framing: already rotated to match the camera and of manageable
+ * size, but with enough resolution to crop a part.
  */
 export async function preparePhoto(uri: string, maxSide = 2048) {
   const ctx = ImageManipulator.manipulate(uri, { maxWidth: maxSide, maxHeight: maxSide });

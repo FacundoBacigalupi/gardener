@@ -55,7 +55,7 @@ export default function Models() {
   const recommended = recommendedAssistant();
   useFocusEffect(useCallback(() => refreshModelStatus(), []));
 
-  /** Selecciona el asistente; si es demasiado pesado para este móvil, pide confirmación. */
+  /** Selects the assistant; if it is too heavy for this phone, asks for confirmation. */
   const pick = (a: AssistantOption, then?: () => void) => {
     const go = () => {
       selectAssistant(a.id);

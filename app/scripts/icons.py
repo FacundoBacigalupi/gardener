@@ -1,12 +1,12 @@
-"""Dibuja el icono de la app (necesita Pillow).
+"""Draws the app icon (needs Pillow).
 
-Uso: python scripts/icons.py assets
+Usage: python scripts/icons.py assets
 """
 import sys
 from PIL import Image, ImageDraw
 
 assets = sys.argv[1]
-N = 4096  # se dibuja grande y se reduce para suavizar bordes
+N = 4096  # drawn large and scaled down to smooth the edges
 
 TOP, BOTTOM = (76, 175, 110), (27, 94, 59)
 
@@ -40,7 +40,7 @@ def leaf(d, base, tip, width, fill, vein):
 
 
 def plant(leaf_light, leaf_dark, stem, pot, rim, vein):
-    """Maceta con tres hojas, en un lienzo transparente; cabe en la zona segura del icono adaptativo."""
+    """Pot with three leaves on a transparent canvas; fits the adaptive icon safe zone."""
     im = Image.new('RGBA', (N, N), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     s = lambda x, y: (x * N / 1024, y * N / 1024)
