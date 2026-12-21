@@ -5,13 +5,14 @@ import { useHeaderHeight } from 'expo-router/react-navigation';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CareCard } from '../../components/CareCard';
 import { Button, Card } from '../../components/ui';
-import { askAssistant, buildMessages, loadAssistant, stopAssistant } from '../../lib/assistant';
-import { addEntry, deletePlant, getPlant, listEntries, type Entry, type Plant } from '../../lib/db';
+import { cancelReply, retryLast, sendMessage, useChatJob } from '../../lib/chat';
+import { deletePlant, getPlant, listEntries, type Entry, type Plant } from '../../lib/db';
 import { savePhoto } from '../../lib/images';
 import { isGroupReady, useModelState } from '../../lib/models';
 import { commonName } from '../../lib/names';
 import { askPhoto } from '../../lib/picker';
 import { useAssistant } from '../../lib/settings';
+import { plainText } from '../../lib/text';
 import { useTheme } from '../../lib/theme';
 
 const DEFAULT_PROMPT = 'Analiza el estado de mi planta con esta foto.';
@@ -31,69 +32,43 @@ export default function PlantScreen() {
   const [loaded, setLoaded] = useState(false);
   const [input, setInput] = useState('');
   const [photo, setPhoto] = useState<string | null>(null);
-  const [phase, setPhase] = useState<'idle' | 'loading' | 'thinking' | 'streaming'>('idle');
-  const [stream, setStream] = useState('');
+  const job = useChatJob(plantId);
+  const generating = !!job;
 
-  const busy = useRef(false);
   const autoRan = useRef(false);
   const listRef = useRef<FlatList<Entry>>(null);
-  const entriesRef = useRef<Entry[]>([]);
-  entriesRef.current = entries;
 
   useEffect(() => {
-    (async () => {
-      const [p, e] = await Promise.all([getPlant(plantId), listEntries(plantId)]);
-      setPlant(p);
+    void getPlant(plantId).then(setPlant);
+  }, [plantId]);
+
+  // Se relee la conversación al empezar y al terminar cada respuesta.
+  useEffect(() => {
+    void listEntries(plantId).then((e) => {
       setEntries(e);
       setLoaded(true);
-    })();
-  }, [plantId]);
+    });
+  }, [plantId, generating]);
 
   const send = useCallback(
     async (rawText: string, photoUri: string | null) => {
-      if (busy.current || !plant) return;
       const text = rawText.trim() || (photoUri ? DEFAULT_PROMPT : '');
-      if (!text) return;
-      busy.current = true;
-      try {
-        const history = entriesRef.current;
-        const userEntry = await addEntry({ plant_id: plant.id, role: 'user', text, image_uri: photoUri });
-        setEntries((e) => [...e, userEntry]);
+      if (!plant || !text) return;
+      if (await sendMessage(plant, assistant, text, photoUri)) {
         setInput('');
         setPhoto(null);
-        setStream('');
-        setPhase('loading');
-        await loadAssistant(assistant);
-        setPhase('thinking');
-        const reply = await askAssistant(assistant, buildMessages(plant, history, text, photoUri, assistant.id !== 'smolvlm2-500m'), (partial) => {
-          setPhase('streaming');
-          setStream(partial);
-        });
-        const saved = await addEntry({
-          plant_id: plant.id,
-          role: 'assistant',
-          text: reply || 'No he podido generar una respuesta. Prueba de nuevo con otra foto.',
-          image_uri: null,
-        });
-        setEntries((e) => [...e, saved]);
-      } catch (err: any) {
-        Alert.alert('El asistente falló', String(err?.message ?? err));
-      } finally {
-        busy.current = false;
-        setPhase('idle');
-        setStream('');
       }
     },
     [plant, assistant],
   );
 
-  // Primer análisis automático justo después de dar de alta la planta.
+  // Primer análisis automático justo después de dar de alta la planta, si se pidió.
   useEffect(() => {
-    if (first === '1' && loaded && plant?.cover_uri && entries.length === 0 && ready && !autoRan.current) {
+    if (first === '1' && loaded && plant?.cover_uri && entries.length === 0 && ready && !job && !autoRan.current) {
       autoRan.current = true;
       void send(DEFAULT_PROMPT, plant.cover_uri);
     }
-  }, [first, loaded, plant, entries.length, ready, send]);
+  }, [first, loaded, plant, entries.length, ready, job, send]);
 
   const attach = async () => {
     const uri = await askPhoto();
@@ -112,21 +87,22 @@ export default function PlantScreen() {
         text: 'Eliminar',
         style: 'destructive',
         onPress: async () => {
+          cancelReply(plantId, true);
           await deletePlant(plantId);
           router.back();
         },
       },
     ]);
 
-  const generating = phase !== 'idle';
-  const data: Entry[] = generating
+  const unanswered = !job && entries[entries.length - 1]?.role === 'user';
+  const data: Entry[] = job
     ? [
         ...entries,
         {
           id: -1,
           plant_id: plantId,
           role: 'assistant',
-          text: stream || (phase === 'loading' ? 'Cargando el modelo en tu móvil… (la primera vez tarda un poco)' : 'Mirando la foto…'),
+          text: job.stream || (job.phase === 'loading' ? 'Cargando el modelo en tu móvil… (la primera vez tarda un poco)' : 'Mirando la foto…'),
           image_uri: null,
           created_at: 0,
         },
@@ -190,6 +166,10 @@ export default function PlantScreen() {
               <Text style={{ color: t.text }}>Descarga «{assistant.label}» para que pueda analizar tus fotos y responderte.</Text>
               <Button title="Ir a Modelos" onPress={() => router.push('/models')} />
             </Card>
+          ) : loaded && plant && unanswered ? (
+            <Button title="Reintentar respuesta" kind="soft" onPress={() => void retryLast(plant, assistant)} style={{ marginTop: 8 }} />
+          ) : loaded && plant?.cover_uri && entries.length === 0 && !job && first !== '1' ? (
+            <Button title="Analizar su estado" kind="soft" onPress={() => void send(DEFAULT_PROMPT, plant.cover_uri)} style={{ marginTop: 8 }} />
           ) : undefined
         }
         renderItem={({ item }) => {
@@ -197,7 +177,7 @@ export default function PlantScreen() {
           return (
             <View style={[s.bubble, mine ? s.right : s.left, { backgroundColor: mine ? t.bubbleUser : t.bubbleAi, borderColor: t.border, borderWidth: mine ? 0 : 1 }]}>
               {item.image_uri ? <Image source={{ uri: item.image_uri }} style={s.msgImg} /> : null}
-              {item.text ? <Text style={{ color: mine ? t.bubbleUserText : t.text, fontSize: 15, lineHeight: 21 }}>{item.text.replace(/\*\*/g, '')}</Text> : null}
+              {item.text ? <Text style={{ color: mine ? t.bubbleUserText : t.text, fontSize: 15, lineHeight: 21 }}>{plainText(item.text)}</Text> : null}
             </View>
           );
         }}
@@ -227,7 +207,7 @@ export default function PlantScreen() {
           style={[s.input, { color: t.text, borderColor: t.border, backgroundColor: t.bg }]}
         />
         {generating ? (
-          <Pressable onPress={() => void stopAssistant()} style={[s.send, { backgroundColor: t.danger }]} accessibilityLabel="Detener">
+          <Pressable onPress={() => cancelReply(plantId)} style={[s.send, { backgroundColor: t.danger }]} accessibilityLabel="Detener">
             <Text style={{ color: '#fff', fontSize: 18 }}>■</Text>
           </Pressable>
         ) : (

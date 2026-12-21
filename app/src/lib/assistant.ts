@@ -70,10 +70,6 @@ export async function releaseAssistant() {
   }
 }
 
-export function stopAssistant() {
-  return ctx?.stopCompletion();
-}
-
 // Prompt deliberadamente corto: los modelos pequeños repiten las instrucciones largas
 // en vez de seguirlas.
 export function systemPrompt(plant: Plant, withCare = false) {
@@ -143,10 +139,31 @@ export function buildMessages(
 
 // El contexto de llama.cpp no admite dos peticiones a la vez: se encolan.
 let queue: Promise<unknown> = Promise.resolve();
-function exclusive<T>(fn: () => Promise<T>): Promise<T> {
-  const run = queue.then(fn, fn);
-  queue = run.catch(() => {});
-  return run;
+
+export type Request<T> = { promise: Promise<T | null>; cancel: () => void };
+
+/** Encola un trabajo. Cancelarlo solo detiene ese, no el que esté usando el modelo en ese momento. */
+function enqueue<T>(work: (cancelled: () => boolean) => Promise<T | null>): Request<T> {
+  let cancelled = false;
+  let running = false;
+  const job = async () => {
+    if (cancelled) return null;
+    running = true;
+    try {
+      return await work(() => cancelled);
+    } finally {
+      running = false;
+    }
+  };
+  const promise = queue.then(job, job);
+  queue = promise.catch(() => {});
+  return {
+    promise,
+    cancel: () => {
+      cancelled = true;
+      if (running) void ctx?.stopCompletion();
+    },
+  };
 }
 
 /**
@@ -156,9 +173,10 @@ function exclusive<T>(fn: () => Promise<T>): Promise<T> {
 export function identifyWithAssistant(
   opt: AssistantOption,
   imageUri: string,
-): Promise<{ species: string; common: string | null } | null> {
-  return exclusive(async () => {
+): Request<{ species: string; common: string | null }> {
+  return enqueue(async (cancelled) => {
     const c = await loadAssistant(opt);
+    if (cancelled()) return null;
     const res = await c.completion({
       messages: [
         {
@@ -187,8 +205,14 @@ export function askAssistant(
   opt: AssistantOption,
   messages: ChatMsg[],
   onToken: (partial: string) => void,
-): Promise<string> {
-  return exclusive(() => runChat(opt, messages, onToken));
+  onStart: () => void,
+): Request<string> {
+  return enqueue(async (cancelled) => {
+    await loadAssistant(opt);
+    if (cancelled()) return null;
+    onStart();
+    return runChat(opt, messages, onToken);
+  });
 }
 
 async function runChat(

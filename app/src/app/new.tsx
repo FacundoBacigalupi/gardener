@@ -3,7 +3,7 @@ import { ActivityIndicator, Alert, Image, KeyboardAvoidingView, Platform, Pressa
 import { router } from 'expo-router';
 import { PlantCropper, type SourcePhoto } from '../components/PlantCropper';
 import { Button, Card } from '../components/ui';
-import { identifyWithAssistant, stopAssistant } from '../lib/assistant';
+import { identifyWithAssistant } from '../lib/assistant';
 import { classifyPlant, type Prediction } from '../lib/classifier';
 import { createPlant } from '../lib/db';
 import { preparePhoto, savePhoto } from '../lib/images';
@@ -26,6 +26,7 @@ export default function NewPlant() {
   const [second, setSecond] = useState<{ species: string; common: string | null } | null>(null);
   const [asking, setAsking] = useState(false);
   const request = useRef(0);
+  const hint = useRef<(() => void) | null>(null);
 
   const [photo, setPhoto] = useState<string | null>(null);
   const [framing, setFraming] = useState<SourcePhoto | null>(null);
@@ -40,11 +41,14 @@ export default function NewPlant() {
   /** Pregunta al asistente en segundo plano; se descarta si la foto cambia. */
   const askSecondOpinion = async (uri: string) => {
     const id = ++request.current;
+    hint.current?.();
     setSecond(null);
     if (!canAsk) return;
     setAsking(true);
     try {
-      const r = await identifyWithAssistant(assistant, uri);
+      const pending = identifyWithAssistant(assistant, uri);
+      hint.current = pending.cancel;
+      const r = await pending.promise;
       // Es solo una pista: nunca cambia la elección por su cuenta.
       if (id === request.current) setSecond(r);
     } catch {
@@ -92,10 +96,8 @@ export default function NewPlant() {
 
   const save = async () => {
     if (!photo) return;
-    if (asking) {
-      request.current++; // ya no interesa la respuesta
-      void stopAssistant();
-    }
+    request.current++; // la pista ya no interesa
+    hint.current?.();
     const name = species.trim() || 'Planta sin identificar';
     // Convención de la base de datos: >0 clasificador, 0 usuario, -1 asistente.
     const conf = source === 'assistant' ? -1 : source === 'classifier' ? (preds.find((x) => x.label === species)?.score ?? 0) : 0;

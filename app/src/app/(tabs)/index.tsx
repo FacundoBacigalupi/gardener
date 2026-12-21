@@ -4,6 +4,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { Button, Card } from '../../components/ui';
 import { listPlants, type Plant } from '../../lib/db';
 import { commonName } from '../../lib/names';
+import { plainText } from '../../lib/text';
 import { useTheme } from '../../lib/theme';
 
 type Row = Plant & { last_text: string | null };
@@ -49,7 +50,7 @@ export default function Home() {
                 </Text>
                 {item.last_text ? (
                   <Text style={{ color: t.muted, marginTop: 4 }} numberOfLines={2}>
-                    {item.last_text}
+                    {plainText(item.last_text)}
                   </Text>
                 ) : null}
               </View>
