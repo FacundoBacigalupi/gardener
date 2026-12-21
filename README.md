@@ -1,5 +1,7 @@
 # Gardener · Jardinero
 
+**English** · [Español](README.es.md)
+
 > 📚 Educational project, built with the help of AI.
 
 <img src="app/assets/icon.png" alt="Gardener icon" width="120">
@@ -53,7 +55,7 @@ npm start
 
 ## Documentation
 
-In Spanish: [Architecture](Docs/arquitectura.md) · [Models](Docs/modelos.md) · [Data](Docs/datos.md) · [Development](Docs/desarrollo.md) · [Status and TODO](Docs/estado.md)
+[Architecture](Docs/en/architecture.md) · [Models](Docs/en/models.md) · [Data](Docs/en/data.md) · [Development](Docs/en/development.md) · [Status and TODO](Docs/en/status.md)
 
 ## Credits
 

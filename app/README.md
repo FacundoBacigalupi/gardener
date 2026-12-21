@@ -1,5 +1,9 @@
 # Gardener · Jardinero 🌱
 
+A gardening assistant that runs **100% on the device**. Setup, commands and docs: [../README.md](../README.md) · [../Docs/en](../Docs/en/README.md)
+
+---
+
 Asistente de jardinería **100 % en el dispositivo**: sin API keys, sin servidor y sin coste por uso.
 
 ```bash

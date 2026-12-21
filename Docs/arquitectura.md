@@ -1,3 +1,5 @@
+**Español** · [English](en/architecture.md)
+
 # Arquitectura
 
 Expo SDK 58, React Native 0.88, React 19.3, TypeScript y Expo Router. Android es la plataforma probada; iOS está configurado pero no se ha compilado.

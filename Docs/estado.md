@@ -1,3 +1,5 @@
+**Español** · [English](en/status.md)
+
 # Estado y pendientes
 
 Actualizado el 21 de diciembre de 2026.

@@ -35,6 +35,6 @@ No hay tests automáticos: comprueba tipos y empaquetado, y di claramente lo que
 
 ## Al cambiar algo
 
-- Actualiza el documento de `Docs/` que corresponda.
+- Actualiza el documento de `Docs/` que corresponda, en español y en inglés (`Docs/en/`). Lo mismo con `README.md` (inglés) y `README.es.md`.
 - Commits pequeños, uno por tema.
 - `android/` e `ios/` son generados: no los edites ni los subas. La configuración nativa va en `app/app.json`.

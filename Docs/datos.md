@@ -1,3 +1,5 @@
+**Español** · [English](en/data.md)
+
 # Datos
 
 Todos en `app/src/data`.

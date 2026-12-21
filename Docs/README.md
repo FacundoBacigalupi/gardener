@@ -1,3 +1,5 @@
+**Español** · [English](en/README.md)
+
 # Documentación de Gardener (Jardinero)
 
 Asistente de jardinería que funciona entero en el teléfono: sin cuentas, sin claves y sin coste por uso.

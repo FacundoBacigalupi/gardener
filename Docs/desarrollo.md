@@ -1,3 +1,5 @@
+**Español** · [English](en/development.md)
+
 # Desarrollo y compilación
 
 Hay código nativo (TFLite, llama.cpp), así que **no funciona en Expo Go**: hace falta un development build.
