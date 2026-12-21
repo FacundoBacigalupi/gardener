@@ -60,3 +60,7 @@ npm start
 ## Credits
 
 Plant identification: Iris 9 model by [brunopaiva15](https://huggingface.co/brunopaiva15/iris), licensed CC BY 4.0.
+
+## License
+
+[MIT](LICENSE) © 2026 Facundo Bacigalupi. Third-party assets, models and libraries keep their own licenses.
