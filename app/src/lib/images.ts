@@ -7,16 +7,14 @@ import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
  * sistema puede borrarlas.
  */
 export async function savePhoto(uri: string, maxSide = 768): Promise<string> {
-  const ctx = ImageManipulator.manipulate(uri);
-  const ref = await ctx.renderAsync();
-  const landscape = ref.width >= ref.height;
-  const ctx2 = ImageManipulator.manipulate(uri);
-  ctx2.resize(landscape ? { width: Math.min(maxSide, ref.width) } : { height: Math.min(maxSide, ref.height) });
-  const out = await (await ctx2.renderAsync()).saveAsync({ format: SaveFormat.JPEG, compress: 0.85 });
+  // maxWidth/maxHeight reducen la imagen al decodificarla: una foto de 12 MP
+  // nunca se carga entera en memoria.
+  const ctx = ImageManipulator.manipulate(uri, { maxWidth: maxSide, maxHeight: maxSide });
+  const out = await (await ctx.renderAsync()).saveAsync({ format: SaveFormat.JPEG, compress: 0.85 });
 
   const dir = new Directory(Paths.document, 'photos');
   dir.create({ idempotent: true, intermediates: true });
   const dest = new File(dir, `${Date.now()}.jpg`);
-  new File(out.uri).copy(dest);
+  await new File(out.uri).copy(dest); // copy es asíncrono
   return dest.uri;
 }
