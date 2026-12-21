@@ -1,11 +1,15 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
 import { Button, Card } from '../components/ui';
+import { identifyWithAssistant, stopAssistant } from '../lib/assistant';
 import { classifyPlant, type Prediction } from '../lib/classifier';
 import { createPlant } from '../lib/db';
 import { savePhoto } from '../lib/images';
-import { commonName } from '../lib/names';
+import { isGroupReady, useModelState } from '../lib/models';
+import { useAssistant } from '../lib/settings';
+import { commonName, isKnownSpecies, searchSpecies } from '../lib/names';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { askPhoto } from '../lib/picker';
 import { useTheme } from '../lib/theme';
 
@@ -13,14 +17,47 @@ const LOCATIONS = ['Interior', 'Exterior', 'Terraza / balcón', 'Invernadero'];
 
 export default function NewPlant() {
   const t = useTheme();
+  const insets = useSafeAreaInsets();
+  const assistant = useAssistant();
+  const models = useModelState();
+  // SmolVLM es demasiado pequeño para reconocer especies: solo preguntamos a los mayores.
+  const canAsk = assistant.id !== 'smolvlm2-500m' && isGroupReady([assistant.model, assistant.mmproj], models);
+  const [second, setSecond] = useState<{ species: string; common: string | null } | null>(null);
+  const [asking, setAsking] = useState(false);
+  const request = useRef(0);
 
   const [photo, setPhoto] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [preds, setPreds] = useState<Prediction[]>([]);
-  const [sel, setSel] = useState(0);
   const [species, setSpecies] = useState('');
+  // Quién ha puesto la especie. Es un ref además de estado porque el asistente
+  // contesta tarde y no debe pisar lo que ya haya elegido el usuario.
+  const [source, setSource] = useState<'classifier' | 'assistant' | 'user'>('classifier');
+  const touched = useRef(false);
   const [nickname, setNickname] = useState('');
   const [location, setLocation] = useState(LOCATIONS[0]);
+
+  /** Pregunta al asistente en segundo plano; se descarta si la foto cambia. */
+  const askSecondOpinion = async (uri: string, classifierScore: number) => {
+    const id = ++request.current;
+    setSecond(null);
+    if (!canAsk) return;
+    setAsking(true);
+    try {
+      const r = await identifyWithAssistant(assistant, uri);
+      if (id !== request.current) return;
+      setSecond(r);
+      // Si el clasificador duda, proponemos lo del asistente, pero solo si el nombre existe.
+      if (r && isKnownSpecies(r.species) && classifierScore < 0.4 && !touched.current) {
+        setSpecies(r.species);
+        setSource('assistant');
+      }
+    } catch {
+      // Es solo una ayuda: si falla, quedan las candidatas del clasificador.
+    } finally {
+      if (id === request.current) setAsking(false);
+    }
+  };
 
   const take = async () => {
     const uri = await askPhoto();
@@ -29,10 +66,12 @@ export default function NewPlant() {
     try {
       const saved = await savePhoto(uri);
       setPhoto(saved);
-      const p = await classifyPlant(saved, 3);
+      const p = await classifyPlant(saved, 5);
       setPreds(p);
-      setSel(0);
       setSpecies(p[0]?.label ?? '');
+      setSource('classifier');
+      touched.current = false;
+      void askSecondOpinion(saved, p[0]?.score ?? 0);
     } catch (e: any) {
       Alert.alert('No se pudo identificar', String(e?.message ?? e));
     } finally {
@@ -40,15 +79,21 @@ export default function NewPlant() {
     }
   };
 
-  const choose = (i: number) => {
-    setSel(i);
-    setSpecies(preds[i].label);
+  const choose = (name: string, from: 'classifier' | 'assistant' | 'user') => {
+    touched.current = true;
+    setSpecies(name);
+    setSource(from);
   };
 
   const save = async () => {
     if (!photo) return;
+    if (asking) {
+      request.current++; // ya no interesa la respuesta
+      void stopAssistant();
+    }
     const name = species.trim() || 'Planta sin identificar';
-    const conf = species.trim() === preds[sel]?.label ? preds[sel].score : 0;
+    // Convención de la base de datos: >0 clasificador, 0 usuario, -1 asistente.
+    const conf = source === 'assistant' ? -1 : source === 'classifier' ? (preds.find((x) => x.label === species)?.score ?? 0) : 0;
     const id = await createPlant({
       nickname: nickname.trim() || (commonName(name)?.split(',')[0] ?? name),
       species: name,
@@ -59,10 +104,10 @@ export default function NewPlant() {
     router.replace({ pathname: '/plant/[id]', params: { id: String(id), first: '1' } });
   };
 
-  const top = preds[sel]?.score ?? 0;
+  const top = preds[0]?.score ?? 0;
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView style={{ backgroundColor: t.bg }} contentContainerStyle={s.pad} keyboardShouldPersistTaps="handled">
+      <ScrollView style={{ backgroundColor: t.bg }} contentContainerStyle={[s.pad, { paddingBottom: 48 + insets.bottom }]} keyboardShouldPersistTaps="handled">
         <Pressable onPress={busy ? undefined : take}>
           {photo ? (
             <Image source={{ uri: photo }} style={s.photo} />
@@ -83,10 +128,31 @@ export default function NewPlant() {
 
         {preds.length > 0 && (
           <>
+            {canAsk && (asking || second) ? (
+              <Pressable disabled={!second} onPress={() => second && choose(second.species, isKnownSpecies(second.species) ? 'user' : 'assistant')}>
+                <Card style={{ gap: 4, backgroundColor: t.primarySoft, borderColor: species === second?.species ? t.primary : t.border, borderWidth: species === second?.species ? 2 : 1 }}>
+                  <Text style={{ color: t.muted, fontWeight: '600' }}>Según el asistente (toca para elegirla)</Text>
+                  {second && !isKnownSpecies(second.species) ? (
+                    <Text style={{ color: t.warn }}>Nombre sin verificar: no está en el catálogo y puede ser inventado.</Text>
+                  ) : null}
+                  {second ? (
+                    <Text style={{ color: t.text, fontSize: 16 }}>
+                      {commonName(second.species)?.split(',')[0] ?? ''} <Text style={{ fontStyle: 'italic' }}>{second.species}</Text>
+                    </Text>
+                  ) : (
+                    <View style={s.predRow}>
+                      <ActivityIndicator color={t.primary} />
+                      <Text style={{ color: t.text }}>Mirando la foto… puede tardar un minuto</Text>
+                    </View>
+                  )}
+                </Card>
+              </Pressable>
+            ) : null}
+
             <Text style={[s.label, { color: t.text }]}>¿Es alguna de estas?</Text>
-            {preds.map((p, i) => (
-              <Pressable key={p.label} onPress={() => choose(i)}>
-                <Card style={{ borderColor: sel === i ? t.primary : t.border, borderWidth: sel === i ? 2 : 1, gap: 6 }}>
+            {preds.map((p) => (
+              <Pressable key={p.label} onPress={() => choose(p.label, 'classifier')}>
+                <Card style={{ borderColor: species === p.label ? t.primary : t.border, borderWidth: species === p.label ? 2 : 1, gap: 6 }}>
                   <View style={s.predRow}>
                     <View style={{ flex: 1 }}>
                       {commonName(p.label) ? (
@@ -102,14 +168,28 @@ export default function NewPlant() {
                 </Card>
               </Pressable>
             ))}
-            {top < 0.4 && (
+            {top < 0.4 && source === 'classifier' && (
               <Text style={{ color: t.warn }}>
                 Confianza baja. Prueba con otra foto (hoja y flor de cerca, buena luz) o escribe la especie abajo si la conoces.
               </Text>
             )}
 
-            <Text style={[s.label, { color: t.text }]}>Especie</Text>
-            <TextInput value={species} onChangeText={setSpecies} style={[s.input, { color: t.text, borderColor: t.border, backgroundColor: t.card }]} placeholderTextColor={t.muted} />
+            <Text style={[s.label, { color: t.text }]}>¿No es ninguna? Busca por nombre</Text>
+            <TextInput value={species} onChangeText={(v) => choose(v, 'user')} style={[s.input, { color: t.text, borderColor: t.border, backgroundColor: t.card }]} placeholderTextColor={t.muted} />
+            {source === 'user' &&
+              !preds.some((x) => x.label === species) &&
+              searchSpecies(species)
+                .filter((x) => x !== species)
+                .map((x) => (
+                  <Pressable key={x} onPress={() => choose(x, 'user')}>
+                    <Card>
+                      <Text style={{ color: t.text }}>
+                        {commonName(x) ? `${commonName(x)} · ` : ''}
+                        <Text style={{ fontStyle: 'italic' }}>{x}</Text>
+                      </Text>
+                    </Card>
+                  </Pressable>
+                ))}
 
             <Text style={[s.label, { color: t.text }]}>Apodo (opcional)</Text>
             <TextInput value={nickname} onChangeText={setNickname} placeholder="Ej.: La del salón" placeholderTextColor={t.muted} style={[s.input, { color: t.text, borderColor: t.border, backgroundColor: t.card }]} />

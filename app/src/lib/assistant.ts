@@ -9,6 +9,24 @@ let loadedId: string | null = null;
 let loading: Promise<LlamaContext> | null = null;
 let loadingId: string | null = null;
 
+/**
+ * Detecta que el modelo ha entrado en bucle (una misma frase larga por tercera vez)
+ * y devuelve el texto recortado antes de la primera repetición; si no, null.
+ */
+export function cutLoop(text: string): string | null {
+  const seen = new Map<string, number[]>();
+  const re = /[^.!?\n]+[.!?\n]/g;
+  for (let m = re.exec(text); m; m = re.exec(text)) {
+    const key = m[0].replace(/[^\p{L}]+/gu, ' ').trim().toLowerCase();
+    if (key.length < 30) continue;
+    const at = seen.get(key) ?? [];
+    at.push(m.index);
+    seen.set(key, at);
+    if (at.length === 3) return text.slice(0, at[1]).trim();
+  }
+  return null;
+}
+
 /** Carga (o reutiliza) el modelo de visión+lenguaje. Puede tardar unos segundos la primera vez. */
 export async function loadAssistant(opt: AssistantOption): Promise<LlamaContext> {
   if (ctx && loadedId === opt.id) return ctx;
@@ -55,17 +73,18 @@ export function stopAssistant() {
   return ctx?.stopCompletion();
 }
 
+// Prompt deliberadamente corto: los modelos pequeños repiten las instrucciones largas
+// en vez de seguirlas.
 export function systemPrompt(plant: Plant) {
-  const pct = Math.round(plant.confidence * 100);
   const common = commonName(plant.species);
+  const name = common ? `${common.split(',')[0]} (${plant.species})` : plant.species;
+  // Con poca confianza no damos la especie por cierta.
+  const doubtful = plant.confidence !== 0 && plant.confidence < 0.4;
   return [
-    'Eres Gardener, un asistente de jardinería amable y práctico. Responde SIEMPRE en español, con frases cortas y claras.',
-    `Planta del usuario: "${plant.nickname}". Especie: ${plant.species}${common ? ` (nombre común: ${common})` : ''}` +
-      (plant.confidence > 0 ? `, identificada por un clasificador con ${pct}% de confianza.` : ', indicada por el usuario.') +
-      (plant.location ? ` Ubicación: ${plant.location}.` : ''),
-    'Cuando recibas una foto: 1) describe lo que ves (hojas, color, manchas, plagas, humedad del sustrato); 2) indica el estado general (Sano / Atención / Grave) y las 2-3 causas más probables; 3) da pasos concretos para hoy y para esta semana; 4) di qué foto o dato necesitas después.',
-    'No inventes datos. Si la foto no es clara o dudas, dilo y pide otra. Si la planta puede ser tóxica para mascotas o personas, avísalo.',
-  ].join('\n');
+    'Eres un jardinero experto. Respondes en español, de forma breve y sin repetirte.',
+    `La planta ${doubtful ? 'podría ser' : 'es'}: ${name}.` + (plant.location ? ` Está en: ${plant.location}.` : ''),
+    'Ante una foto, di qué ves, cómo está la planta y qué hacer. Si no estás seguro, dilo.',
+  ].join(' ');
 }
 
 type ChatMsg = {
@@ -80,7 +99,12 @@ export function buildMessages(plant: Plant, history: Entry[], userText: string, 
     role: e.role,
     content: (e.image_uri ? '[Foto enviada] ' : '') + e.text.slice(0, 700),
   }));
-  const text = userText.trim() || 'Analiza el estado de mi planta con esta foto.';
+  const text = userText.trim() || '¿Cómo está mi planta y qué debo hacer?';
+  // Si una foto anterior se quedó sin respuesta, se envía con este mensaje:
+  // sin ella el modelo describe una imagen que no ha visto.
+  for (let i = history.length - 1; !imageUri && i >= 0 && history[i].role === 'user'; i--) {
+    imageUri = history[i].image_uri;
+  }
   const user: ChatMsg = imageUri
     ? {
         role: 'user',
@@ -102,26 +126,81 @@ export function buildMessages(plant: Plant, history: Entry[], userText: string, 
   return [{ role: 'system', content: systemPrompt(plant) }, ...cleaned, user];
 }
 
-export async function askAssistant(
+// El contexto de llama.cpp no admite dos peticiones a la vez: se encolan.
+let queue: Promise<unknown> = Promise.resolve();
+function exclusive<T>(fn: () => Promise<T>): Promise<T> {
+  const run = queue.then(fn, fn);
+  queue = run.catch(() => {});
+  return run;
+}
+
+/**
+ * Pide al modelo de visión que nombre la especie. Devuelve "Género especie"
+ * (o solo el género) y el nombre común si lo da, o null si no responde algo útil.
+ */
+export function identifyWithAssistant(
+  opt: AssistantOption,
+  imageUri: string,
+): Promise<{ species: string; common: string | null } | null> {
+  return exclusive(async () => {
+    const c = await loadAssistant(opt);
+    const res = await c.completion({
+      messages: [
+        {
+          role: 'user',
+          content: [
+            {
+              type: 'text',
+              text: 'Identifica la planta principal de la foto. Responde en una sola línea con este formato exacto: Nombre científico | nombre común en español',
+            },
+            { type: 'image_url', image_url: { url: imageUri } },
+          ],
+        },
+      ],
+      n_predict: 40,
+      temperature: 0,
+      stop: ['\n', '<end_of_turn>', '<|im_end|>'],
+    });
+    const [sci = '', common = ''] = res.text.replace(/[*_"]/g, '').split('|');
+    const m = sci.match(/\b([A-Z][a-z]{2,})(?:\s+(?:×\s*)?([a-z-]{3,}))?/);
+    if (!m) return null;
+    return { species: m[2] ? `${m[1]} ${m[2]}` : m[1], common: common.trim().replace(/\.$/, '') || null };
+  });
+}
+
+export function askAssistant(
+  opt: AssistantOption,
+  messages: ChatMsg[],
+  onToken: (partial: string) => void,
+): Promise<string> {
+  return exclusive(() => runChat(opt, messages, onToken));
+}
+
+async function runChat(
   opt: AssistantOption,
   messages: ChatMsg[],
   onToken: (partial: string) => void,
 ): Promise<string> {
   const c = await loadAssistant(opt);
   let acc = '';
+  let cut: string | null = null;
   const res = await c.completion(
     {
       messages: messages as any,
-      n_predict: 450,
-      temperature: 0.4,
+      n_predict: 350,
+      temperature: 0.3,
       top_p: 0.9,
-      penalty_repeat: 1.1,
+      penalty_repeat: 1.2,
+      penalty_last_n: 256,
       stop: ['<end_of_utterance>', '<end_of_turn>', '</s>', '<|im_end|>'],
     },
     (data) => {
+      if (cut !== null) return;
       acc += data.token;
-      onToken(acc);
+      cut = cutLoop(acc);
+      if (cut !== null) void c.stopCompletion();
+      onToken(cut ?? acc);
     },
   );
-  return (res.text || acc).trim();
+  return (cut ?? res.text ?? acc).trim() || acc.trim();
 }

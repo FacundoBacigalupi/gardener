@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, FlatList, Image, KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, FlatList, Image, KeyboardAvoidingView, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
+import { useHeaderHeight } from 'expo-router/react-navigation';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, Card } from '../../components/ui';
 import { askAssistant, buildMessages, loadAssistant, stopAssistant } from '../../lib/assistant';
 import { addEntry, deletePlant, getPlant, listEntries, type Entry, type Plant } from '../../lib/db';
@@ -15,6 +17,8 @@ const DEFAULT_PROMPT = 'Analiza el estado de mi planta con esta foto.';
 
 export default function PlantScreen() {
   const t = useTheme();
+  const insets = useSafeAreaInsets();
+  const headerHeight = useHeaderHeight();
   const { id, first } = useLocalSearchParams<{ id: string; first?: string }>();
   const plantId = Number(id);
   const assistant = useAssistant();
@@ -137,7 +141,7 @@ export default function PlantScreen() {
   }
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: t.bg }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'} keyboardVerticalOffset={Platform.OS === 'ios' ? 90 : 0}>
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: t.bg }} behavior="padding" keyboardVerticalOffset={headerHeight}>
       <Stack.Screen
         options={{
           title: plant?.nickname ?? 'Planta',
@@ -162,7 +166,11 @@ export default function PlantScreen() {
                 {plant.species}
               </Text>
               <Text style={{ color: t.muted }}>
-                {plant.confidence > 0 ? `Identificada con ${Math.round(plant.confidence * 100)} % de confianza` : 'Especie indicada por ti'}
+                {plant.confidence > 0
+                  ? `Identificada con ${Math.round(plant.confidence * 100)} % de confianza`
+                  : plant.confidence < 0
+                    ? 'Especie propuesta por el asistente'
+                    : 'Especie indicada por ti'}
                 {plant.location ? ` · ${plant.location}` : ''}
               </Text>
               <Text style={{ color: t.muted, fontSize: 12 }}>
@@ -185,7 +193,7 @@ export default function PlantScreen() {
           return (
             <View style={[s.bubble, mine ? s.right : s.left, { backgroundColor: mine ? t.bubbleUser : t.bubbleAi, borderColor: t.border, borderWidth: mine ? 0 : 1 }]}>
               {item.image_uri ? <Image source={{ uri: item.image_uri }} style={s.msgImg} /> : null}
-              {item.text ? <Text style={{ color: mine ? t.bubbleUserText : t.text, fontSize: 15, lineHeight: 21 }}>{item.text}</Text> : null}
+              {item.text ? <Text style={{ color: mine ? t.bubbleUserText : t.text, fontSize: 15, lineHeight: 21 }}>{item.text.replace(/\*\*/g, '')}</Text> : null}
             </View>
           );
         }}
@@ -201,7 +209,7 @@ export default function PlantScreen() {
         </View>
       ) : null}
 
-      <View style={[s.bar, { backgroundColor: t.card, borderTopColor: t.border }]}>
+      <View style={[s.bar, { backgroundColor: t.card, borderTopColor: t.border, paddingBottom: insets.bottom + 8 }]}>
         <Pressable onPress={attach} disabled={generating} style={s.iconBtn} accessibilityLabel="Añadir foto">
           <Text style={{ fontSize: 24, opacity: generating ? 0.4 : 1 }}>📷</Text>
         </Pressable>
