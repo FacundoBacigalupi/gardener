@@ -60,12 +60,7 @@ export async function classifyPlant(uri: string, topK = 3): Promise<Prediction[]
   const [out] = await model.run([await toInput(uri)]);
   const probs = new Float32Array(out);
 
-  // Algunas especies ocupan dos salidas (sinónimos): se suman.
-  const byName = new Map<string, number>();
-  for (let i = 0; i < probs.length; i++) byName.set(names[i], (byName.get(names[i]) ?? 0) + probs[i]);
-
-  return [...byName]
-    .map(([label, score]) => ({ label, score }))
+  return Array.from(probs, (score, i) => ({ label: names[i], score }))
     .sort((a, b) => b.score - a.score)
     .slice(0, topK);
 }

@@ -16,8 +16,7 @@ export function displaySpecies(scientific: string): string {
 
 const plain = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
-// El modelo repite alguna especie (sinónimos): aquí solo una vez.
-const index = [...new Set(plantLabels as string[])]
+const index = (plantLabels as string[])
   .map((species) => ({ species, text: plain(`${species} ${dict[species] ?? ''}`) }));
 
 const known = new Set(index.map((e) => e.species));
