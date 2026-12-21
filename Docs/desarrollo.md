@@ -30,22 +30,6 @@ npx eas-cli@latest build --profile preview --platform android       # APK indepe
 
 Alternativa local: Android Studio + JDK 17 y `npm run android`.
 
-## Publicar una release
-
-El flujo `.github/workflows/release.yml` compila el APK `preview` en EAS y lo publica en GitHub.
-
-Una sola vez: crea un token en expo.dev (*Account settings → Access tokens*) y guárdalo en GitHub como secreto `EXPO_TOKEN` (*Settings → Secrets and variables → Actions*). No lo pongas en el código ni lo compartas.
-
-Para cada versión:
-
-1. Sube `version` en `app/app.json` y actualiza `.github/release-notes.md`.
-2. Sube el commit y la etiqueta, que debe coincidir con la versión:
-
-```bash
-git tag -a v1.0.0 -m "Jardinero 1.0.0"
-git push origin v1.0.0
-```
-
 ## ¿Hay que recompilar?
 
 | Cambio | ¿APK nuevo? |
