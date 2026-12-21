@@ -8,13 +8,13 @@ Nombres científicos en el **orden de las salidas del modelo**. Si cambias de mo
 
 ## `commonNames.json`
 
-Nombre científico → nombre en español. Cubre 1.086 de las 1.569 especies (69 %); el resto muestra el nombre científico.
+Nombre científico → nombre en español. Cubre 1.087 de las 1.569 especies (69 %); el resto muestra el nombre científico.
 
 Orígenes: Wikidata, GBIF y correcciones manuales. Los nombres automáticos no están revisados: algunos son regionales, raros o erróneos. Conserva además entradas de especies del clasificador anterior, que no molestan.
 
 ## `careSheets.json`
 
-92 fichas por género (o especie, cuando difiere): luz, riego, sustrato, temperatura y problemas habituales. Cubren 242 especies del catálogo, entre ellas 171 de las 336 que Iris marca como de interior.
+93 fichas por género (o especie, cuando difiere): luz, riego, sustrato, temperatura y problemas habituales. Cubren 251 especies del catálogo, entre ellas 172 de las 336 que Iris marca como de interior.
 
 **Las redactó Claude a partir de conocimiento general y no las ha revisado un especialista.** La app lo indica. No incluyen toxicidad de forma sistemática (solo una mención suelta): no usar la app para decidir si una planta es segura.
 

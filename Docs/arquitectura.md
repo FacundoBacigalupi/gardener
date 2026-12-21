@@ -23,7 +23,9 @@ Expo SDK 58, React Native 0.88, React 19.3, TypeScript y Expo Router. Android es
 | Módulo | Responsabilidad |
 |---|---|
 | `classifier.ts` | Preprocesado y ejecución del modelo TFLite |
-| `assistant.ts` | Carga de llama.cpp, prompts, historial, corte de bucles y cola de peticiones |
+| `chat.ts` | Respuestas en segundo plano, cancelación y reintento |
+| `text.ts` | Limpia el Markdown de las respuestas |
+| `assistant.ts` | Carga de llama.cpp, prompts, historial, corte de bucles y cola de peticiones cancelables |
 | `models.ts` | Catálogo de asistentes y descargas |
 | `device.ts` | RAM del móvil y asistente recomendado |
 | `settings.ts` | Asistente elegido |
@@ -40,7 +42,7 @@ Expo SDK 58, React Native 0.88, React 19.3, TypeScript y Expo Router. Android es
 askPhoto → preparePhoto (≤2048 px, orientada) → PlantCropper (recorte cuadrado)
         → savePhoto (≤768 px) → classifyPlant (5 candidatas)
                               → identifyWithAssistant (pista, en segundo plano)
-        → createPlant → plant/[id] (primer análisis automático)
+        → createPlant → plant/[id] (analiza enseguida, salvo con «Solo guardar»)
 ```
 
 - La foto guardada es el **recorte**: sirve de portada y es la que analiza el asistente.
@@ -51,7 +53,8 @@ askPhoto → preparePhoto (≤2048 px, orientada) → PlantCropper (recorte cuad
 `buildMessages` arma: instrucciones + últimos 10 mensajes (solo texto) + mensaje actual con su foto.
 
 - Los mensajes antiguos con foto se marcan como `[Foto enviada]`; no se reenvía la imagen.
-- Si una foto se quedó sin respuesta (por salir de la pantalla), se reenvía con el siguiente mensaje.
+- La respuesta se genera en `chat.ts`, fuera de la pantalla: salir de la conversación no la corta.
+- Si la app se cierra antes de terminar, al volver aparece «Reintentar respuesta». Si escribes otro mensaje, la foto pendiente se envía con él.
 - La ficha de cuidados va en las instrucciones si la especie es fiable y el asistente no es SmolVLM (repite las instrucciones largas).
 - llama.cpp admite una petición a la vez: se encolan.
 - Si el modelo repite tres veces una frase larga, se detiene y se recorta.
