@@ -18,6 +18,7 @@ export type AssistantOption = {
 };
 
 const SMOL = 'https://huggingface.co/ggml-org/SmolVLM2-500M-Video-Instruct-GGUF/resolve/main';
+const QWEN = 'https://huggingface.co/ggml-org/Qwen3-VL-2B-Instruct-GGUF/resolve/main';
 const GEMMA = 'https://huggingface.co/ggml-org/gemma-3-4b-it-GGUF/resolve/main';
 
 /** Modelos de visión + lenguaje que corren 100 % en el dispositivo (llama.cpp). */
@@ -37,6 +38,23 @@ export const ASSISTANTS: AssistantOption[] = [
       filename: 'mmproj-SmolVLM2-500M-Video-Instruct-Q8_0.gguf',
       url: `${SMOL}/mmproj-SmolVLM2-500M-Video-Instruct-Q8_0.gguf`,
       sizeMB: 109,
+    },
+  },
+  {
+    id: 'qwen3vl-2b',
+    label: 'Equilibrado · Qwen3-VL 2B',
+    description: '≈2,3 GB. Entiende mucho mejor las fotos y el español; necesita unos 6 GB de RAM.',
+    model: {
+      key: 'qwen.model',
+      filename: 'Qwen3-VL-2B-Instruct-Q8_0.gguf',
+      url: `${QWEN}/Qwen3-VL-2B-Instruct-Q8_0.gguf`,
+      sizeMB: 1834,
+    },
+    mmproj: {
+      key: 'qwen.mmproj',
+      filename: 'mmproj-Qwen3-VL-2B-Instruct-Q8_0.gguf',
+      url: `${QWEN}/mmproj-Qwen3-VL-2B-Instruct-Q8_0.gguf`,
+      sizeMB: 445,
     },
   },
   {

@@ -7,16 +7,15 @@ export function deviceRamGB(): number | null {
   return bytes ? bytes / 1024 ** 3 : null;
 }
 
-// Gemma 3 4B (Q4 + proyector visual ≈ 3,3 GB en disco) necesita holgura sobre el SO y la propia app.
-const GEMMA_MIN_RAM_GB = 7;
+// RAM mínima (GB útiles que reporta el sistema) para mover cada asistente con holgura.
+// Los móviles de "6 GB" y "8 GB" suelen reportar ~5,5 y ~7,4.
+const MIN_RAM_GB: Record<string, number> = { 'qwen3vl-2b': 5.3, 'gemma3-4b': 7 };
 
-/** El asistente más capaz que el dispositivo puede mover con comodidad. */
+/** El asistente recomendado para el dispositivo. */
 export function recommendedAssistant(): AssistantOption {
   const ram = deviceRamGB();
-  const light = ASSISTANTS.find((a) => a.id === 'smolvlm2-500m')!;
-  const quality = ASSISTANTS.find((a) => a.id === 'gemma3-4b')!;
-  // Los móviles de "8 GB" suelen reportar ~7,3-7,6 GB útiles, de ahí el umbral de 7.
-  return ram !== null && ram >= GEMMA_MIN_RAM_GB ? quality : light;
+  const id = ram !== null && ram >= MIN_RAM_GB['qwen3vl-2b'] ? 'qwen3vl-2b' : 'smolvlm2-500m';
+  return ASSISTANTS.find((a) => a.id === id)!;
 }
 
 export function ramLabel(): string {
@@ -27,5 +26,5 @@ export function ramLabel(): string {
 /** true si elegir este asistente probablemente sea demasiado para el móvil. */
 export function isTooHeavy(a: AssistantOption): boolean {
   const ram = deviceRamGB();
-  return a.id === 'gemma3-4b' && ram !== null && ram < GEMMA_MIN_RAM_GB;
+  return ram !== null && ram < (MIN_RAM_GB[a.id] ?? 0);
 }
