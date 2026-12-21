@@ -8,6 +8,7 @@ data = sys.argv[1]
 names = json.load(open(data + '/commonNames.json', encoding='utf-8'))
 species = set(json.load(open(data + '/plantLabels.json', encoding='utf-8')))
 over = {
+ 'Rhododendron indicum':'Azalea','Rhododendron simsii':'Azalea de maceta',
  'Dracaena trifasciata':'Lengua de suegra, Sansevieria','Epipremnum aureum':'Potus','Portulacaria afra':'Portulacaria, Árbol de la abundancia',
  'Graptopetalum paraguayense':'Planta fantasma','Pachira aquatica':'Pachira, Árbol del dinero','Crassula ovata':'Árbol de jade',
  'Ficus elastica':'Gomero, Árbol del caucho','Chlorophytum comosum':'Cinta, Lazo de amor','Ficus benjamina':'Ficus benjamina',
