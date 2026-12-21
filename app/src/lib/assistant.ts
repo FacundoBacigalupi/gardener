@@ -1,5 +1,6 @@
 import { Platform } from 'react-native';
 import { initLlama, type LlamaContext } from 'llama.rn';
+import { careSheet } from './care';
 import type { Entry, Plant } from './db';
 import { commonName } from './names';
 import { nativePath, type AssistantOption } from './models';
@@ -75,15 +76,23 @@ export function stopAssistant() {
 
 // Prompt deliberadamente corto: los modelos pequeños repiten las instrucciones largas
 // en vez de seguirlas.
-export function systemPrompt(plant: Plant) {
+export function systemPrompt(plant: Plant, withCare = false) {
   const common = commonName(plant.species);
   const name = common ? `${common.split(',')[0]} (${plant.species})` : plant.species;
   // Con poca confianza no damos la especie por cierta.
   const doubtful = plant.confidence !== 0 && plant.confidence < 0.4;
+  // Con una especie dudosa la ficha podría ser la de otra planta.
+  const care = withCare && !doubtful ? careSheet(plant.species) : null;
   return [
     'Eres un jardinero experto. Respondes en español, de forma breve y sin repetirte.',
     `La planta ${doubtful ? 'podría ser' : 'es'}: ${name}.` + (plant.location ? ` Está en: ${plant.location}.` : ''),
     'Ante una foto, di qué ves, cómo está la planta y qué hacer. Si no estás seguro, dilo.',
+    ...(care
+      ? [
+          `Datos de esta planta, úsalos: luz: ${care.light}. Riego: ${care.water}. Sustrato: ${care.soil}. Temperatura: ${care.temp}.`,
+          `Problemas habituales: ${care.problems.join('; ')}.`,
+        ]
+      : []),
   ].join(' ');
 }
 
@@ -94,7 +103,13 @@ type ChatMsg = {
 
 const MAX_HISTORY = 10;
 
-export function buildMessages(plant: Plant, history: Entry[], userText: string, imageUri: string | null): ChatMsg[] {
+export function buildMessages(
+  plant: Plant,
+  history: Entry[],
+  userText: string,
+  imageUri: string | null,
+  withCare = false,
+): ChatMsg[] {
   const past: ChatMsg[] = history.slice(-MAX_HISTORY).map((e) => ({
     role: e.role,
     content: (e.image_uri ? '[Foto enviada] ' : '') + e.text.slice(0, 700),
@@ -123,7 +138,7 @@ export function buildMessages(plant: Plant, history: Entry[], userText: string, 
     cleaned.push(m);
   }
   if (cleaned.length && cleaned[cleaned.length - 1].role === 'user') cleaned.pop();
-  return [{ role: 'system', content: systemPrompt(plant) }, ...cleaned, user];
+  return [{ role: 'system', content: systemPrompt(plant, withCare) }, ...cleaned, user];
 }
 
 // El contexto de llama.cpp no admite dos peticiones a la vez: se encolan.

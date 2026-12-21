@@ -3,6 +3,7 @@ import { Alert, FlatList, Image, KeyboardAvoidingView, Pressable, StyleSheet, Te
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { useHeaderHeight } from 'expo-router/react-navigation';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { CareCard } from '../../components/CareCard';
 import { Button, Card } from '../../components/ui';
 import { askAssistant, buildMessages, loadAssistant, stopAssistant } from '../../lib/assistant';
 import { addEntry, deletePlant, getPlant, listEntries, type Entry, type Plant } from '../../lib/db';
@@ -64,7 +65,7 @@ export default function PlantScreen() {
         setPhase('loading');
         await loadAssistant(assistant);
         setPhase('thinking');
-        const reply = await askAssistant(assistant, buildMessages(plant, history, text, photoUri), (partial) => {
+        const reply = await askAssistant(assistant, buildMessages(plant, history, text, photoUri, assistant.id !== 'smolvlm2-500m'), (partial) => {
           setPhase('streaming');
           setStream(partial);
         });
@@ -160,23 +161,26 @@ export default function PlantScreen() {
         onContentSizeChange={() => listRef.current?.scrollToEnd({ animated: true })}
         ListHeaderComponent={
           plant ? (
-            <Card style={{ gap: 4, marginBottom: 8 }}>
-              <Text style={{ color: t.text, fontStyle: 'italic', fontSize: 16, fontWeight: '600' }}>
-                {commonName(plant.species) ? `${commonName(plant.species)!.split(',')[0]} · ` : ''}
-                {plant.species}
-              </Text>
-              <Text style={{ color: t.muted }}>
-                {plant.confidence > 0
-                  ? `Identificada con ${Math.round(plant.confidence * 100)} % de confianza`
-                  : plant.confidence < 0
-                    ? 'Especie propuesta por el asistente'
-                    : 'Especie indicada por ti'}
-                {plant.location ? ` · ${plant.location}` : ''}
-              </Text>
-              <Text style={{ color: t.muted, fontSize: 12 }}>
-                Las respuestas las genera una IA que corre en tu móvil y puede equivocarse. Ante dudas serias, consulta a un vivero.
-              </Text>
-            </Card>
+            <View style={{ gap: 8, marginBottom: 8 }}>
+              <Card style={{ gap: 4 }}>
+                <Text style={{ color: t.text, fontStyle: 'italic', fontSize: 16, fontWeight: '600' }}>
+                  {commonName(plant.species) ? `${commonName(plant.species)!.split(',')[0]} · ` : ''}
+                  {plant.species}
+                </Text>
+                <Text style={{ color: t.muted }}>
+                  {plant.confidence > 0
+                    ? `Identificada con ${Math.round(plant.confidence * 100)} % de confianza`
+                    : plant.confidence < 0
+                      ? 'Especie propuesta por el asistente'
+                      : 'Especie indicada por ti'}
+                  {plant.location ? ` · ${plant.location}` : ''}
+                </Text>
+                <Text style={{ color: t.muted, fontSize: 12 }}>
+                  Las respuestas las genera una IA que corre en tu móvil y puede equivocarse. Ante dudas serias, consulta a un vivero.
+                </Text>
+              </Card>
+              <CareCard species={plant.species} doubtful={plant.confidence !== 0 && plant.confidence < 0.4} />
+            </View>
           ) : undefined
         }
         ListFooterComponent={
