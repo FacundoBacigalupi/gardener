@@ -94,7 +94,7 @@ export default function NewPlant() {
     setSource(from);
   };
 
-  const save = async () => {
+  const save = async (analyze: boolean) => {
     if (!photo) return;
     request.current++; // la pista ya no interesa
     hint.current?.();
@@ -108,7 +108,7 @@ export default function NewPlant() {
       location,
       cover_uri: photo,
     });
-    router.replace({ pathname: '/plant/[id]', params: { id: String(id), first: '1' } });
+    router.replace({ pathname: '/plant/[id]', params: { id: String(id), first: analyze ? '1' : '0' } });
   };
 
   const top = preds[0]?.score ?? 0;
@@ -211,7 +211,8 @@ export default function NewPlant() {
               ))}
             </View>
 
-            <Button title="Guardar y analizar su estado" onPress={save} disabled={busy} style={{ marginTop: 8 }} />
+            <Button title="Guardar y analizar su estado" onPress={() => save(true)} disabled={busy} style={{ marginTop: 8 }} />
+            <Button title="Solo guardar" kind="soft" onPress={() => save(false)} disabled={busy} />
             <Text style={{ color: t.muted, fontSize: 12, textAlign: 'center' }}>
               La identificación automática puede equivocarse. No consumas ni des a mascotas ninguna planta basándote solo en esta app.
             </Text>
