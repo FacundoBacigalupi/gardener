@@ -1,0 +1,34 @@
+# Datos
+
+Todos en `app/src/data`.
+
+## `plantLabels.json`
+
+Nombres científicos en el **orden de las salidas del modelo**. Si cambias de modelo, hay que regenerarlo.
+
+## `commonNames.json`
+
+Nombre científico → nombre en español. Cubre 1.086 de las 1.569 especies (69 %); el resto muestra el nombre científico.
+
+Orígenes: Wikidata, GBIF y correcciones manuales. Los nombres automáticos no están revisados: algunos son regionales, raros o erróneos. Conserva además entradas de especies del clasificador anterior, que no molestan.
+
+## `careSheets.json`
+
+92 fichas por género (o especie, cuando difiere): luz, riego, sustrato, temperatura y problemas habituales. Cubren 242 especies del catálogo, entre ellas 171 de las 336 que Iris marca como de interior.
+
+**Las redactó Claude a partir de conocimiento general y no las ha revisado un especialista.** La app lo indica. No incluyen toxicidad de forma sistemática (solo una mención suelta): no usar la app para decidir si una planta es segura.
+
+Para añadir una, usa el género (`"Ficus"`) o la especie (`"Ficus carica"`) como clave; la especie tiene prioridad.
+
+## Regenerar
+
+Desde `app/`, con `model.json` y `labels.txt` de Iris en una carpeta aparte:
+
+```bash
+python scripts/build_data.py <carpeta_del_modelo> src/data   # especies + Wikidata
+python scripts/gbif_names.py src/data                        # huecos desde GBIF
+python scripts/manual_names.py src/data                      # correcciones a mano
+python scripts/icons.py assets                               # icono (necesita Pillow)
+```
+
+Los dos primeros consultan servicios públicos y sin clave, y solo envían nombres de especies.
