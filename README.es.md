@@ -6,7 +6,7 @@
 
 <img src="app/assets/icon.png" alt="Icono de Jardinero" width="120">
 
-App de Android para identificar y cuidar plantas que funciona entero en el teléfono por defecto: sin cuentas, sin claves y sin coste por uso. Opcionalmente, las plantas se pueden identificar con tu propia clave de Pl@ntNet o con un servidor en tu PC. Hecho con Expo (React Native).
+App de Android para identificar y cuidar plantas que funciona entero en el teléfono por defecto: sin cuentas, sin claves y sin coste por uso. Opcionalmente, las plantas se pueden identificar con tu propia clave de Pl@ntNet o con un servidor en tu PC, y puedes conversar sobre ellas con tu propia clave de una IA. Hecho con Expo (React Native).
 
 **[⬇ Descargar el APK](https://github.com/FacundoBacigalupi/gardener/releases/latest)**
 
@@ -24,7 +24,8 @@ App de Android para identificar y cuidar plantas que funciona entero en el telé
 - **Identifica la planta** a partir de una foto, entre unas 1.570 especies
 - **Guarda tus plantas**, cada una con su historial
 - **Fichas de cuidados** (luz, riego, sustrato, temperatura y problemas habituales) para las especies que las tienen
-- **Sin conexión**: la identificación y las fichas funcionan sin red
+- **Chat sobre una planta** (opcional): con tu propia clave de Claude, o de cualquier servicio compatible con OpenAI, y con fotos; la IA puede pedir más fotos para ayudar a diagnosticar
+- **Sin conexión**: la identificación y las fichas funcionan sin red; el chat necesita conexión
 
 ## Conviene saber
 

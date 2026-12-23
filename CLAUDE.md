@@ -1,10 +1,10 @@
 # Gardener (Jardinero)
 
-Mobile gardening app: photo of a plant → species and care sheet. **Everything runs on the phone by default.**
+Mobile gardening app: photo of a plant → species, care sheet and, if the user adds their own AI key, a chat about the plant. **Everything runs on the phone by default.**
 
 ## Project rules
 
-- **Local by default: no API keys, no server, no cost per use.** The app must work fully on the phone with nothing configured. The user may choose, in the Settings tab, to identify with their own Pl@ntNet key or with a server on their PC; both are optional, never the default, and when they fail the phone's model answers. Do not add any other cloud service or make a remote one required.
+- **Local by default: no API keys, no server, no cost per use.** The app must work fully on the phone with nothing configured. The user may choose, in the Settings tab, to identify with their own Pl@ntNet key or with a server on their PC, and to chat about a plant with their own AI key (Claude, or any service with the OpenAI-style API). All of that is optional, never the default and never required; when a remote identifier fails the phone's model answers. Keys live in `expo-secure-store`. The chat prompt (`lib/ai.ts`) must keep carrying all the plant's context and the rule of talking only about that plant. Do not add any other cloud service.
 - Commits, code comments and repository files go in **English**. The app's interface is in Spanish.
 - The **classifier** (whichever identifier is chosen) decides the species. Care sheets are general guidance written without a specialist.
 - Do not present as certain what is not (species, diagnosis, care sheets).

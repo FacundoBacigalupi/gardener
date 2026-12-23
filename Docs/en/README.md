@@ -8,7 +8,8 @@ A plant identification and care app that runs entirely on the phone by default: 
 
 1. You take or choose a photo and **frame the plant**.
 2. The app suggests the **species** (with alternatives, and you can type it yourself).
-3. Each plant keeps its **history** and shows a **care sheet** if there is one.
+3. Each plant keeps its **history** and shows its **family** and a **care sheet** if there is one.
+4. Optional: with your own AI key, you chat about the plant and the AI can ask for more photos to diagnose.
 
 ## Index
 

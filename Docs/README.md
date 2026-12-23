@@ -8,7 +8,8 @@ App para identificar y cuidar plantas que funciona entero en el teléfono por de
 
 1. Haces o eliges una foto y **encuadras la planta**.
 2. La app propone la **especie** (con alternativas, y puedes escribirla tú).
-3. Cada planta guarda su **historial** y muestra una **ficha de cuidados** si la hay.
+3. Cada planta guarda su **historial** y muestra su **familia** y una **ficha de cuidados** si la hay.
+4. Opcional: con tu propia clave de una IA, conversas sobre la planta y la IA puede pedirte más fotos para diagnosticar.
 
 ## Índice
 

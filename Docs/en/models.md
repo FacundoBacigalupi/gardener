@@ -58,6 +58,10 @@ If the chosen remote option fails (no network, no quota, PC off, wrong key or co
 - The Pl@ntNet key and the PC code are kept in the system's encrypted storage (`expo-secure-store`), not in the database, and the screen only shows their last characters. The key goes in the URL when sent, as the Pl@ntNet API requires.
 - Not tested on a phone: Pl@ntNet and the PC server from the app. The PC server was tested from the PC with real photos.
 
-## Removed: the chat assistant
+## The chat: your own AI account, optional
 
-Earlier versions had a local assistant (Qwen3-VL, Gemma 3 or SmolVLM2 on llama.cpp, downloaded from the app) that chatted about a plant's condition. It was removed to make builds much shorter and the app much smaller. Conversations already saved are still shown, read only.
+There is no model for chatting on the phone. Earlier versions had one (Qwen3-VL, Gemma 3 or SmolVLM2 on llama.cpp, downloaded from the app); it was removed to make builds much shorter and the app much smaller. Conversations already saved are still shown.
+
+Now the chat is optional and uses an AI account of the user (Settings tab): **Claude** with their Anthropic API key, or **any service with the OpenAI-style chat API** (OpenAI, OpenRouter, Gemini's compatible endpoint, a server of their own), with the service address and a model that accepts images. The text and photos of the conversation go to that service and are billed to the user's account. How the request is built is in [architecture.md](architecture.md#chat-optional).
+
+Not measured here: how good the answers are, or how well the photo requests work in practice. The chat was only checked by building its prompt and bundling the app; it has not been tried with a real key.

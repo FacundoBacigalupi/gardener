@@ -6,7 +6,7 @@
 
 <img src="app/assets/icon.png" alt="Gardener icon" width="120">
 
-Android plant identification and care app that runs entirely on the phone by default: no accounts, no API keys and no cost per use. Optionally, plants can be identified with your own Pl@ntNet key or with a server on your PC. Built with Expo (React Native). The interface is in Spanish, where the app is called "Jardinero".
+Android plant identification and care app that runs entirely on the phone by default: no accounts, no API keys and no cost per use. Optionally, plants can be identified with your own Pl@ntNet key or with a server on your PC, and you can chat about them with your own AI key. Built with Expo (React Native). The interface is in Spanish, where the app is called "Jardinero".
 
 **[⬇ Download the APK](https://github.com/FacundoBacigalupi/gardener/releases/latest)**
 
@@ -24,7 +24,8 @@ Android plant identification and care app that runs entirely on the phone by def
 - **Plant identification** from a photo, among about 1,570 species
 - **Your plants**, each with its own history
 - **Care sheets** (light, water, soil, temperature and common problems) for the species that have one
-- **Offline**: identification and care sheets work without a connection
+- **Chat about a plant** (optional): with your own Claude key, or any OpenAI-compatible service, with photos; the AI can ask for more photos to help diagnose
+- **Offline**: identification and care sheets work without a connection; the chat needs a connection
 
 ## Good to know
 

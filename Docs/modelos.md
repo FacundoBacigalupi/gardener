@@ -58,6 +58,10 @@ Si la opción remota elegida falla (sin red, sin cuota, PC apagado, clave o cód
 - La clave de Pl@ntNet y el código del PC se guardan en el almacén cifrado del sistema (`expo-secure-store`), no en la base de datos, y la pantalla solo muestra sus últimos caracteres. La clave va en la URL al enviarla, como pide la API de Pl@ntNet.
 - Sin probar en un móvil: Pl@ntNet y el servidor del PC desde la app. El servidor del PC se probó desde el PC con fotos reales.
 
-## Retirado: el asistente de chat
+## El chat: tu propia cuenta de IA, opcional
 
-Versiones anteriores tenían un asistente local (Qwen3-VL, Gemma 3 o SmolVLM2 sobre llama.cpp, descargado desde la app) que conversaba sobre el estado de una planta. Se quitó para acortar mucho las compilaciones y reducir el tamaño de la app. Las conversaciones ya guardadas se siguen mostrando, solo de lectura.
+No hay ningún modelo para conversar en el móvil. Versiones anteriores tenían uno (Qwen3-VL, Gemma 3 o SmolVLM2 sobre llama.cpp, descargado desde la app); se quitó para acortar mucho las compilaciones y reducir el tamaño de la app. Las conversaciones ya guardadas se siguen mostrando.
+
+Ahora el chat es opcional y usa una cuenta de IA del usuario (pestaña Ajustes): **Claude** con su clave de la API de Anthropic, o **cualquier servicio con la API de chat tipo OpenAI** (OpenAI, OpenRouter, el modo compatible de Gemini, un servidor propio), con la dirección del servicio y un modelo que acepte imágenes. El texto y las fotos de la conversación van a ese servicio y se cobran en la cuenta del usuario. Cómo se arma la petición está en [arquitectura.md](arquitectura.md#chat-opcional).
+
+Sin medir aquí: la calidad de las respuestas ni lo bien que funcionan las peticiones de fotos en la práctica. El chat solo se comprobó construyendo su mensaje y empaquetando la app; no se ha probado con una clave real.

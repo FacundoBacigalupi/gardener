@@ -15,6 +15,7 @@ Actualizado el 23 de diciembre de 2026. Ese día se quitó el asistente de chat 
 - El APK independiente (`preview`).
 - La pantalla de la planta sin el chat, y la app tras quitar `llama.rn`.
 - iOS.
+- El chat con IA (Claude y tipo OpenAI) con una clave real, incluidas las peticiones de más fotos y la regla de hablar solo de la planta.
 - Identificar con Pl@ntNet o con el servidor del PC (`scripts/serve.py`) desde la app; el servidor en sí se probó desde el PC.
 
 ## Ideas y pendientes
