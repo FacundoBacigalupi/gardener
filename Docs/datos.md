@@ -34,6 +34,7 @@ Desde `app/`, con `model.json` y `labels.txt` de Iris en una carpeta aparte:
 python scripts/build_data.py <carpeta_del_modelo> src/data   # especies + Wikidata
 python scripts/gbif_names.py src/data                        # huecos desde GBIF
 python scripts/manual_names.py src/data                      # correcciones a mano
+python scripts/gbif_families.py src/data                    # género -> familia
 python scripts/icons.py assets                               # icono (necesita Pillow)
 ```
 
