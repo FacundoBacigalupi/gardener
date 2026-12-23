@@ -1,6 +1,7 @@
 import { Platform } from 'react-native';
 import { initLlama, type LlamaContext } from 'llama.rn';
 import { careSheet } from './care';
+import { isDoubtful } from './confidence';
 import type { Entry, Plant } from './db';
 import { commonName } from './names';
 import { nativePath, type AssistantOption } from './models';
@@ -76,7 +77,7 @@ export function systemPrompt(plant: Plant, withCare = false) {
   const common = commonName(plant.species);
   const name = common ? `${common.split(',')[0]} (${plant.species})` : plant.species;
   // With low confidence the species is not taken for granted.
-  const doubtful = plant.confidence !== 0 && plant.confidence < 0.4;
+  const doubtful = isDoubtful(plant.confidence);
   // With a doubtful species the sheet could belong to another plant.
   const care = withCare && !doubtful ? careSheet(plant.species) : null;
   return [

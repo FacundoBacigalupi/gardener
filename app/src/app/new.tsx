@@ -5,6 +5,7 @@ import { PlantCropper, type SourcePhoto } from '../components/PlantCropper';
 import { Button, Card } from '../components/ui';
 import { identifyWithAssistant } from '../lib/assistant';
 import { classifyPlant, type Prediction } from '../lib/classifier';
+import { confidenceLevel } from '../lib/confidence';
 import { createPlant } from '../lib/db';
 import { preparePhoto, savePhoto } from '../lib/images';
 import { isGroupReady, useModelState } from '../lib/models';
@@ -111,7 +112,7 @@ export default function NewPlant() {
     router.replace({ pathname: '/plant/[id]', params: { id: String(id), first: analyze ? '1' : '0' } });
   };
 
-  const top = preds[0]?.score ?? 0;
+  const level = confidenceLevel(preds[0]?.score ?? 0);
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView style={{ backgroundColor: t.bg }} contentContainerStyle={[s.pad, { paddingBottom: 48 + insets.bottom }]} keyboardShouldPersistTaps="handled">
@@ -176,10 +177,13 @@ export default function NewPlant() {
                 </Card>
               </Pressable>
             ))}
-            {top < 0.5 && source === 'classifier' && (
+            {source === 'classifier' && level === 'low' && (
               <Text style={{ color: t.warn }}>
-                Confianza baja: puede que no sea ninguna de estas. Prueba con la planta más de cerca y buena luz, o escribe la especie abajo si la conoces.
+                No estoy seguro: puede que no sea ninguna de estas, o que esta planta no esté en el catálogo. Prueba con la planta más de cerca y buena luz, o escribe la especie abajo si la conoces.
               </Text>
+            )}
+            {source === 'classifier' && level === 'medium' && (
+              <Text style={{ color: t.warn }}>Confianza media: compara la foto con la planta y revisa también las otras opciones antes de guardar.</Text>
             )}
 
             <Text style={[s.label, { color: t.text }]}>¿No es ninguna? Busca por nombre</Text>

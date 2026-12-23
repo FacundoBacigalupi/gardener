@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CareCard } from '../../components/CareCard';
 import { Button, Card } from '../../components/ui';
 import { cancelReply, retryLast, sendMessage, useChatJob } from '../../lib/chat';
+import { isDoubtful } from '../../lib/confidence';
 import { deletePlant, getPlant, listEntries, type Entry, type Plant } from '../../lib/db';
 import { savePhoto } from '../../lib/images';
 import { isGroupReady, useModelState } from '../../lib/models';
@@ -155,7 +156,7 @@ export default function PlantScreen() {
                   Las respuestas las genera una IA que corre en tu móvil y puede equivocarse. Ante dudas serias, consulta a un vivero.
                 </Text>
               </Card>
-              <CareCard species={plant.species} doubtful={plant.confidence !== 0 && plant.confidence < 0.4} />
+              <CareCard species={plant.species} doubtful={isDoubtful(plant.confidence)} />
             </View>
           ) : undefined
         }

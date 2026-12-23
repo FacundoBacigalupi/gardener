@@ -29,5 +29,6 @@ Updated on December 21, 2026.
 - Allow correcting the species of a saved plant.
 - Ask for a second photo when confidence is low.
 - Review care sheets and names with someone who knows plants, and add more sheets.
+- Run `scripts/bench.py` on 30+ own photos and, if a set of views beats the center crop, set it in `VIEWS` (`classifier.ts`). On 173 GBIF photos no set beat it in top-1, and the high/medium/low limits (`lib/confidence.ts`) came from the same photos: check them with real ones. The averaging code in the app has only been type-checked, not run on a phone.
 - Try Iris 10 if it is published.
 - A specific model for pests and diseases.

@@ -69,6 +69,6 @@ askPhoto → preparePhoto (≤2048 px, orientada) → PlantCropper (recorte cuad
 | `entries` | id, plant_id, role, text, image_uri, created_at |
 | `kv` | key, value (ajustes) |
 
-`confidence` indica de dónde salió la especie: **mayor que 0** clasificador (es su puntuación), **0** el usuario, **-1** nombre del asistente sin verificar. Por debajo de 0,4 (salvo 0) se trata como dudosa.
+`confidence` indica de dónde salió la especie: **mayor que 0** clasificador (es su puntuación), **0** el usuario, **-1** nombre del asistente sin verificar. Por debajo de 0,5 (salvo 0) se trata como dudosa (`lib/confidence.ts`: los mismos límites de 0,5 y 0,9 separan los avisos de confianza «no estoy seguro», media y alta al añadir una planta).
 
 Las fotos van a `documents/photos` y los modelos descargados a `documents/models`. Borrar una planta no borra todavía sus archivos de foto.

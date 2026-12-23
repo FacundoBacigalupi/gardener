@@ -69,6 +69,6 @@ askPhoto → preparePhoto (≤2048 px, oriented) → PlantCropper (square crop)
 | `entries` | id, plant_id, role, text, image_uri, created_at |
 | `kv` | key, value (settings) |
 
-`confidence` says where the species came from: **above 0** the classifier (its score), **0** the user, **-1** an unverified name from the assistant. Below 0.4 (except 0) it is treated as doubtful.
+`confidence` says where the species came from: **above 0** the classifier (its score), **0** the user, **-1** an unverified name from the assistant. Below 0.5 (except 0) it is treated as doubtful (`lib/confidence.ts`: the same 0.5 and 0.9 limits that split the "not sure", "medium" and "high" confidence messages when adding a plant).
 
 Photos go to `documents/photos` and downloaded models to `documents/models`. Deleting a plant does not delete its photo files yet.

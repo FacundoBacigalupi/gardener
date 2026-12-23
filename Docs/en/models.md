@@ -14,6 +14,20 @@ Figures published by its author (not measured here): 69% top-1 and 82% top-3 acc
 
 Own test on PC with a single plant (jade plant): full photo, correct species 3rd (16%); cropped to the plant, 1st (97%). The PC used preprocessing almost, but not exactly, like the app's.
 
+**Measuring it.** `python scripts/bench.py` (from `app/`) runs the model on your own photos, one subfolder per species in `app/bench/photos/` (ignored by git), and compares preprocessing variants: the current center crop, flipped copies, corner crops and the whole square, averaging their probabilities. Needs `pip install ai-edge-litert`. The app can average views too (`VIEWS` in `classifier.ts`), but it only uses the center one until the bench shows on a real set of photos (30 or more) that another set is better. Keep both lists in step.
+
+**Confidence levels.** Measured with `scripts/bench.py` on 173 photos from GBIF (143 of 37 catalog species, 30 of plants outside the catalog), the share of right answers depends on the score of the first candidate:
+
+| Score | Photos | Right | Wrong species | Out of catalog |
+|---|---|---|---|---|
+| 0.9 or more (high) | 92 | 90 | 0 | 2 |
+| 0.5 to 0.9 (medium) | 51 | 25 | 8 | 18 |
+| below 0.5 (low) | 30 | 9 | 11 | 10 |
+
+The app says nothing special when high, asks to compare with the plant when medium, and says "not sure" when low. These photos are probably close to the model's training set and well framed, so the real figures on a phone are lower: the limits are only more generous than they should be, not stricter. Wrong answers with a high score do exist (a *Chlorophytum* seen as *Ornithogalum* with 84%).
+
+**Genus.** Adding up the probabilities of each genus was measured and not used: of 19 wrong species only 2 had the right genus, and a genus answer would have helped in 3 of 173 photos.
+
 **Limits**
 
 - A plant outside the catalog is mistaken for another, sometimes with high confidence.

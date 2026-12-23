@@ -29,5 +29,6 @@ Actualizado el 21 de diciembre de 2026.
 - Permitir corregir la especie de una planta ya guardada.
 - Pedir una segunda foto cuando la confianza sea baja.
 - Revisar fichas y nombres con alguien que sepa de plantas, y ampliar fichas.
+- Pasar `scripts/bench.py` con 30 o más fotos propias y, si un conjunto de vistas supera al recorte central, ponerlo en `VIEWS` (`classifier.ts`). Con 173 fotos de GBIF ningún conjunto superó al recorte central en el primer acierto, y los límites de confianza alta, media y baja (`lib/confidence.ts`) salieron de esas mismas fotos: comprobarlos con fotos reales. El promedio en la app solo se ha comprobado con tipos, no en un móvil.
 - Probar Iris 10 si se publica.
 - Modelo específico de plagas y enfermedades.
