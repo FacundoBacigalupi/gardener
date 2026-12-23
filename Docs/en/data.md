@@ -16,7 +16,7 @@ Sources: Wikidata, GBIF and manual corrections. Automatic names are not reviewed
 
 ## `careSheets.json`
 
-93 sheets by genus (or species, when it differs): light, watering, soil, temperature and common problems. They cover 251 species in the catalog, including 172 of the 336 that Iris marks as indoor.
+206 sheets by genus (or species, when it differs): light, watering, soil, temperature and common problems. They cover 457 of the 1,569 species in the catalog. The rest of the catalog is mostly wild flora (oaks, pines, meadow plants), for which a care sheet makes little sense: they only get the basic card.
 
 **Claude wrote them from general knowledge and no specialist has reviewed them.** The app says so. They do not systematically include toxicity (only an isolated mention): do not use the app to decide whether a plant is safe.
 

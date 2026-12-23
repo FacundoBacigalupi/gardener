@@ -26,4 +26,4 @@ Actualizado el 23 de diciembre de 2026. Ese día se quitó el asistente de chat 
 - Pasar `scripts/bench.py` con 30 o más fotos propias y, si un conjunto de vistas supera al recorte central, ponerlo en `VIEWS` (`classifier.ts`). Con 173 fotos de GBIF ningún conjunto superó al recorte central en el primer acierto, y los límites de confianza alta, media y baja (`lib/confidence.ts`) salieron de esas mismas fotos: comprobarlos con fotos reales. El promedio en la app solo se ha comprobado con tipos, no en un móvil.
 - Probar Iris 10 si se publica.
 - Modelo específico de plagas y enfermedades.
-- Una ficha de cuidados para cada especie: ahora solo 251 de las 1.569 tienen una.
+- Las fichas cubren 457 de las 1.569 especies; casi todas las demás son flora silvestre. Revisar las 113 nuevas (escritas el 23 de diciembre de 2026) con alguien que sepa de plantas.

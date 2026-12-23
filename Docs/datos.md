@@ -16,7 +16,7 @@ Orígenes: Wikidata, GBIF y correcciones manuales. Los nombres automáticos no e
 
 ## `careSheets.json`
 
-93 fichas por género (o especie, cuando difiere): luz, riego, sustrato, temperatura y problemas habituales. Cubren 251 especies del catálogo, entre ellas 172 de las 336 que Iris marca como de interior.
+206 fichas por género (o especie, cuando difiere): luz, riego, sustrato, temperatura y problemas habituales. Cubren 457 de las 1.569 especies del catálogo. El resto del catálogo es sobre todo flora silvestre (robles, pinos, plantas de prado), para la que una ficha de cuidados tiene poco sentido: solo reciben la tarjeta básica.
 
 **Las redactó Claude a partir de conocimiento general y no las ha revisado un especialista.** La app lo indica. No incluyen toxicidad de forma sistemática (solo una mención suelta): no usar la app para decidir si una planta es segura.
 
