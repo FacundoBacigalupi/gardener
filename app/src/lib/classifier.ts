@@ -5,7 +5,12 @@ import { loadTensorflowModel, type TensorflowModel } from 'react-native-fast-tfl
 import jpeg from 'jpeg-js';
 import plantLabels from '../data/plantLabels.json';
 
-export type Prediction = { label: string; score: number };
+export type Prediction = {
+  label: string;
+  score: number;
+  /** Common names the identifier itself returned (Pl@ntNet), used when the local dictionary has none. */
+  commonNames?: string[];
+};
 
 let modelPromise: Promise<TensorflowModel> | null = null;
 

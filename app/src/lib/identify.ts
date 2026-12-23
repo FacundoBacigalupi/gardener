@@ -44,8 +44,8 @@ async function viaPlantNet(uri: string, key: string, topK: number): Promise<Iden
   if (r.status === 429) throw new RemoteError('Se acabaron las identificaciones gratuitas de hoy en Pl@ntNet (500 al día).');
   if (r.status === 401 || r.status === 403) throw new RemoteError('Pl@ntNet no acepta la clave.');
   if (!r.ok) throw new RemoteError(`Pl@ntNet respondió con el error ${r.status}.`);
-  const json = (await r.json()) as { results?: { score: number; species: { scientificNameWithoutAuthor: string } }[] };
-  const predictions = (json.results ?? []).slice(0, topK).map((x) => ({ label: x.species.scientificNameWithoutAuthor, score: x.score }));
+  const json = (await r.json()) as { results?: { score: number; species: { scientificNameWithoutAuthor: string; commonNames?: string[] } }[] };
+  const predictions = (json.results ?? []).slice(0, topK).map((x) => ({ label: x.species.scientificNameWithoutAuthor, score: x.score, commonNames: x.species.commonNames }));
   if (!predictions.length) throw new RemoteError('Pl@ntNet no devolvió ninguna especie.');
   return { predictions, source: 'plantnet', calibrated: false };
 }

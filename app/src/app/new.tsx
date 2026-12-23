@@ -8,7 +8,7 @@ import { confidenceLevel } from '../lib/confidence';
 import { identifyPlant, type Identification } from '../lib/identify';
 import { createPlant } from '../lib/db';
 import { preparePhoto, savePhoto } from '../lib/images';
-import { commonName, searchSpecies } from '../lib/names';
+import { commonName, popularNames, searchSpecies } from '../lib/names';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { askPhoto } from '../lib/picker';
 import { useTheme } from '../lib/theme';
@@ -71,7 +71,7 @@ export default function NewPlant() {
     // Database convention: >0 classifier, 0 user (-1 was an unverified name from the removed assistant).
     const conf = source === 'classifier' ? (preds.find((x) => x.label === species)?.score ?? 0) : 0;
     const id = await createPlant({
-      nickname: nickname.trim() || (commonName(name)?.split(',')[0] ?? name),
+      nickname: nickname.trim() || (preds.find((x) => x.label === name) ? popularNames(preds.find((x) => x.label === name)!)[0] : commonName(name)?.split(',')[0]) || name,
       species: name,
       confidence: conf,
       location,
@@ -112,10 +112,13 @@ export default function NewPlant() {
                 <Card style={{ borderColor: species === p.label ? t.primary : t.border, borderWidth: species === p.label ? 2 : 1, gap: 6 }}>
                   <View style={s.predRow}>
                     <View style={{ flex: 1 }}>
-                      {commonName(p.label) ? (
-                        <Text style={{ color: t.text, fontSize: 16, fontWeight: '700' }}>{commonName(p.label)!.split(',')[0]}</Text>
+                      {popularNames(p).length > 0 ? (
+                        <Text style={{ color: t.text, fontSize: 16, fontWeight: '700' }}>{popularNames(p)[0]}</Text>
                       ) : null}
-                      <Text style={{ color: commonName(p.label) ? t.muted : t.text, fontStyle: 'italic', fontSize: commonName(p.label) ? 14 : 16 }}>{p.label}</Text>
+                      {popularNames(p).length > 1 ? (
+                        <Text style={{ color: t.muted, fontSize: 13 }}>También: {popularNames(p).slice(1, 4).join(', ')}</Text>
+                      ) : null}
+                      <Text style={{ color: popularNames(p).length ? t.muted : t.text, fontStyle: 'italic', fontSize: popularNames(p).length ? 14 : 16 }}>{p.label}</Text>
                     </View>
                     <Text style={{ color: t.muted, fontWeight: '600' }}>{Math.round(p.score * 100)} %</Text>
                   </View>
