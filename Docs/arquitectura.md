@@ -12,7 +12,7 @@ Expo SDK 58, React Native 0.88, React 19.3, TypeScript y Expo Router. Android es
 | `(tabs)/index.tsx` | Lista «Mis plantas» |
 | `(tabs)/models.tsx` | Ajustes: elección del identificador (móvil, Pl@ntNet, PC), elección y clave de la IA del chat, y crédito del clasificador |
 | `new.tsx` | Foto, encuadre, identificación y alta |
-| `plant/[id].tsx` | Ficha de la planta, ficha de cuidados y el chat (si hay clave de IA) |
+| `plant/[id].tsx` | Ficha de la planta (editable: apodo, especie y ubicación), ficha de cuidados y el chat (si hay clave de IA) |
 
 ## Componentes (`app/src/components`)
 

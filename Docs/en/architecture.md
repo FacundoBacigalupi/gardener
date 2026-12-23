@@ -12,7 +12,7 @@ Expo SDK 58, React Native 0.88, React 19.3, TypeScript and Expo Router. Android 
 | `(tabs)/index.tsx` | "My plants" list |
 | `(tabs)/models.tsx` | Settings: plant identifier choice (phone, Pl@ntNet, PC), AI chat choice and key, and classifier credit |
 | `new.tsx` | Photo, framing, identification and creation |
-| `plant/[id].tsx` | Plant card, care sheet and the chat (if an AI key is set) |
+| `plant/[id].tsx` | Plant card (editable: nickname, species, location), care sheet and the chat (if an AI key is set) |
 
 ## Components (`app/src/components`)
 

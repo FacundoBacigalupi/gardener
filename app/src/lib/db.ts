@@ -78,6 +78,11 @@ export async function createPlant(p: Omit<Plant, 'id' | 'created_at'>): Promise<
   return r.lastInsertRowId;
 }
 
+export async function updatePlant(id: number, p: Pick<Plant, 'nickname' | 'species' | 'confidence' | 'location'>) {
+  const db = await getDb();
+  await db.runAsync('UPDATE plants SET nickname = ?, species = ?, confidence = ?, location = ? WHERE id = ?', p.nickname, p.species, p.confidence, p.location, id);
+}
+
 export async function updatePlantCover(id: number, uri: string) {
   const db = await getDb();
   await db.runAsync('UPDATE plants SET cover_uri = ? WHERE id = ?', uri, id);

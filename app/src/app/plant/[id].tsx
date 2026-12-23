@@ -8,9 +8,10 @@ import { Button, Card } from '../../components/ui';
 import { AIError, askAI } from '../../lib/ai';
 import { careSheet } from '../../lib/care';
 import { isDoubtful } from '../../lib/confidence';
-import { addEntry, deletePlant, getPlant, listEntries, type Entry, type Plant } from '../../lib/db';
+import { addEntry, deletePlant, getPlant, listEntries, updatePlant, type Entry, type Plant } from '../../lib/db';
 import { savePhoto } from '../../lib/images';
-import { commonName } from '../../lib/names';
+import { LOCATIONS } from '../../lib/locations';
+import { commonName, searchSpecies } from '../../lib/names';
 import { askPhoto } from '../../lib/picker';
 import { useAI } from '../../lib/settings';
 import { familyOf, genusOf } from '../../lib/taxonomy';
@@ -35,6 +36,25 @@ export default function PlantScreen() {
   const [photo, setPhoto] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const scrollRef = useRef<ScrollViewInstance>(null);
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState({ nickname: '', species: '', location: '' });
+
+  const startEdit = () => {
+    if (!plant) return;
+    setDraft({ nickname: plant.nickname, species: plant.species, location: plant.location });
+    setEditing(true);
+  };
+
+  const saveEdit = async () => {
+    if (!plant) return;
+    const species = draft.species.trim() || plant.species;
+    const nickname = draft.nickname.trim() || commonName(species)?.split(',')[0] || species;
+    // A species the user typed is not a classifier result, so it carries no confidence.
+    const confidence = species === plant.species ? plant.confidence : 0;
+    await updatePlant(plantId, { nickname, species, confidence, location: draft.location });
+    setPlant({ ...plant, nickname, species, confidence, location: draft.location });
+    setEditing(false);
+  };
 
   useEffect(() => {
     void getPlant(plantId).then((p) => {
@@ -115,9 +135,14 @@ export default function PlantScreen() {
         options={{
           title: plant?.nickname ?? 'Planta',
           headerRight: () => (
-            <Pressable onPress={remove} hitSlop={12} accessibilityLabel="Eliminar planta">
-              <Text style={{ fontSize: 20 }}>🗑️</Text>
-            </Pressable>
+            <View style={{ flexDirection: 'row', gap: 20 }}>
+              <Pressable onPress={editing ? () => setEditing(false) : startEdit} hitSlop={12} accessibilityLabel="Editar planta">
+                <Text style={{ fontSize: 20 }}>✏️</Text>
+              </Pressable>
+              <Pressable onPress={remove} hitSlop={12} accessibilityLabel="Eliminar planta">
+                <Text style={{ fontSize: 20 }}>🗑️</Text>
+              </Pressable>
+            </View>
           ),
         }}
       />
@@ -131,6 +156,37 @@ export default function PlantScreen() {
         {plant ? (
           <>
             {plant.cover_uri ? <Image source={{ uri: plant.cover_uri }} style={s.cover} /> : null}
+            {editing ? (
+              <Card style={{ gap: 8 }}>
+                <Text style={[s.heading, { color: t.text }]}>Editar planta</Text>
+                <Text style={{ color: t.text }}>Apodo</Text>
+                <TextInput value={draft.nickname} onChangeText={(v) => setDraft({ ...draft, nickname: v })} style={[s.edit, { color: t.text, borderColor: t.border, backgroundColor: t.bg }]} placeholderTextColor={t.muted} />
+                <Text style={{ color: t.text }}>Especie</Text>
+                <TextInput value={draft.species} onChangeText={(v) => setDraft({ ...draft, species: v })} style={[s.edit, { color: t.text, borderColor: t.border, backgroundColor: t.bg }]} placeholderTextColor={t.muted} />
+                {draft.species.trim() !== plant.species
+                  ? searchSpecies(draft.species)
+                      .filter((x) => x !== draft.species)
+                      .map((x) => (
+                        <Pressable key={x} onPress={() => setDraft({ ...draft, species: x })}>
+                          <Text style={{ color: t.text, paddingVertical: 4 }}>
+                            {commonName(x) ? `${commonName(x)!.split(',')[0]} · ` : ''}
+                            <Text style={{ fontStyle: 'italic' }}>{x}</Text>
+                          </Text>
+                        </Pressable>
+                      ))
+                  : null}
+                <Text style={{ color: t.text }}>Ubicación</Text>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                  {LOCATIONS.map((l) => (
+                    <Pressable key={l} onPress={() => setDraft({ ...draft, location: l })} style={[s.chip, { borderColor: t.border, backgroundColor: draft.location === l ? t.primary : t.card }]}>
+                      <Text style={{ color: draft.location === l ? t.onPrimary : t.text }}>{l}</Text>
+                    </Pressable>
+                  ))}
+                </View>
+                <Button title="Guardar cambios" onPress={saveEdit} />
+                <Button title="Cancelar" kind="soft" onPress={() => setEditing(false)} />
+              </Card>
+            ) : null}
             <Card style={{ gap: 4 }}>
               <Text style={{ color: t.text, fontStyle: 'italic', fontSize: 16, fontWeight: '600' }}>
                 {commonName(plant.species) ? `${commonName(plant.species)!.split(',')[0]} · ` : ''}
@@ -231,6 +287,8 @@ export default function PlantScreen() {
 }
 
 const s = StyleSheet.create({
+  edit: { borderWidth: 1, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 10, fontSize: 16 },
+  chip: { borderWidth: 1, borderRadius: 20, paddingHorizontal: 14, paddingVertical: 8 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   list: { padding: 12, gap: 8, flexGrow: 1 },
   cover: { width: '100%', aspectRatio: 1, borderRadius: 16 },

@@ -15,13 +15,13 @@ Updated on December 23, 2026. The chat assistant (`llama.rn`) was removed on tha
 - The standalone (`preview`) APK.
 - The plant screen without the chat, and the app after removing `llama.rn`.
 - iOS.
+- Editing a saved plant (✏️ on the plant screen): type-checked and bundled, not run on a phone.
 - The AI chat (Claude and OpenAI-style) with a real key, including the extra-photo requests and the plant-only rule.
 - Identifying with Pl@ntNet or with the PC server (`scripts/serve.py`) from the app; the server itself was tried from the PC.
 
 ## Ideas and TODO
 
 - Delete photo files when a plant is deleted.
-- Allow correcting the species of a saved plant.
 - Ask for a second photo when confidence is low.
 - Review care sheets and names with someone who knows plants, and add more sheets.
 - Run `scripts/bench.py` on 30+ own photos and, if a set of views beats the center crop, set it in `VIEWS` (`classifier.ts`). On 173 GBIF photos no set beat it in top-1, and the high/medium/low limits (`lib/confidence.ts`) came from the same photos: check them with real ones. The averaging code in the app has only been type-checked, not run on a phone.

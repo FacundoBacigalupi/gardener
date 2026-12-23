@@ -8,12 +8,12 @@ import { confidenceLevel } from '../lib/confidence';
 import { identifyPlant, type Identification } from '../lib/identify';
 import { createPlant } from '../lib/db';
 import { preparePhoto, savePhoto } from '../lib/images';
+import { LOCATIONS } from '../lib/locations';
 import { commonName, popularNames, searchSpecies } from '../lib/names';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { askPhoto } from '../lib/picker';
 import { useTheme } from '../lib/theme';
 
-const LOCATIONS = ['Interior', 'Exterior', 'Terraza / balcón', 'Invernadero'];
 
 export default function NewPlant() {
   const t = useTheme();

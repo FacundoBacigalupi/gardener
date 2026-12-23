@@ -15,13 +15,13 @@ Actualizado el 23 de diciembre de 2026. Ese día se quitó el asistente de chat 
 - El APK independiente (`preview`).
 - La pantalla de la planta sin el chat, y la app tras quitar `llama.rn`.
 - iOS.
+- Editar una planta guardada (✏️ en la pantalla de la planta): comprobado con tipos y empaquetado, no probado en un móvil.
 - El chat con IA (Claude y tipo OpenAI) con una clave real, incluidas las peticiones de más fotos y la regla de hablar solo de la planta.
 - Identificar con Pl@ntNet o con el servidor del PC (`scripts/serve.py`) desde la app; el servidor en sí se probó desde el PC.
 
 ## Ideas y pendientes
 
 - Borrar los archivos de foto al eliminar una planta.
-- Permitir corregir la especie de una planta ya guardada.
 - Pedir una segunda foto cuando la confianza sea baja.
 - Revisar fichas y nombres con alguien que sepa de plantas, y ampliar fichas.
 - Pasar `scripts/bench.py` con 30 o más fotos propias y, si un conjunto de vistas supera al recorte central, ponerlo en `VIEWS` (`classifier.ts`). Con 173 fotos de GBIF ningún conjunto superó al recorte central en el primer acierto, y los límites de confianza alta, media y baja (`lib/confidence.ts`) salieron de esas mismas fotos: comprobarlos con fotos reales. El promedio en la app solo se ha comprobado con tipos, no en un móvil.

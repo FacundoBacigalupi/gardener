@@ -22,7 +22,7 @@ App de Android para identificar y cuidar plantas que funciona entero en el telé
 ## Qué hace
 
 - **Identifica la planta** a partir de una foto, entre unas 1.570 especies
-- **Guarda tus plantas**, cada una con su historial
+- **Guarda tus plantas**, cada una con su historial; puedes cambiar el apodo, la especie y la ubicación cuando quieras
 - **Fichas de cuidados** (luz, riego, sustrato, temperatura y problemas habituales) para las especies que las tienen
 - **Chat sobre una planta** (opcional): con tu propia clave de Claude, o de cualquier servicio compatible con OpenAI, y con fotos; la IA puede pedir más fotos para ayudar a diagnosticar
 - **Sin conexión**: la identificación y las fichas funcionan sin red; el chat necesita conexión
