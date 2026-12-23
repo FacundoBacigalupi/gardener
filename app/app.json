@@ -46,7 +46,6 @@
         }
       ],
       "react-native-fast-tflite",
-      "llama.rn",
       [
         "expo-build-properties",
         {

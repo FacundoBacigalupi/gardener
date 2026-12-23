@@ -1,53 +1,9 @@
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { useFocusEffect } from 'expo-router';
-import { Button, Card, ProgressBar } from '../../components/ui';
-import { releaseAssistant } from '../../lib/assistant';
-import {
-  ASSISTANTS,
-  cancelDownload,
-  deleteFile,
-  downloadMany,
-  isGroupReady,
-  refreshModelStatus,
-  useModelState,
-  type AssistantOption,
-  type RemoteFile,
-} from '../../lib/models';
-import { isTooHeavy, ramLabel, recommendedAssistant } from '../../lib/device';
+import { Button, Card } from '../../components/ui';
 import { testServer } from '../../lib/identify';
-import { saveIdentifier, saveSecret, selectAssistant, useAssistantId, useIdentifier, type Backend } from '../../lib/settings';
+import { saveIdentifier, saveSecret, useIdentifier, type Backend } from '../../lib/settings';
 import { useTheme } from '../../lib/theme';
-
-function GroupStatus({ files, onDownload, onDelete }: { files: RemoteFile[]; onDownload: () => void; onDelete: () => void }) {
-  const t = useTheme();
-  const st = useModelState();
-  const ready = isGroupReady(files, st);
-  const active = files.filter((f) => st[f.key].status === 'downloading');
-  const failed = files.find((f) => st[f.key].status === 'error');
-  const total = files.reduce((n, f) => n + f.sizeMB, 0);
-  const progress = files.reduce((n, f) => n + st[f.key].progress * f.sizeMB, 0) / total;
-
-  if (active.length) {
-    return (
-      <View style={{ gap: 8 }}>
-        <ProgressBar value={progress} />
-        <Text style={{ color: t.muted }}>Descargando… {Math.round(progress * 100)} %</Text>
-        <Button title="Cancelar" kind="soft" onPress={() => active.forEach(cancelDownload)} />
-      </View>
-    );
-  }
-  return (
-    <View style={{ gap: 8 }}>
-      {failed ? <Text style={{ color: t.danger }}>{failed.filename}: {st[failed.key].error}</Text> : null}
-      {ready ? (
-        <Button title="Eliminar del dispositivo" kind="danger" onPress={onDelete} />
-      ) : (
-        <Button title={`Descargar (${total >= 1000 ? (total / 1000).toFixed(1) + ' GB' : Math.round(total) + ' MB'})`} onPress={onDownload} />
-      )}
-    </View>
-  );
-}
 
 const BACKENDS: { id: Backend; label: string; description: string }[] = [
   { id: 'local', label: 'En este móvil', description: 'Sin conexión, sin cuentas y sin que la foto salga del móvil. Es el que ya viene incluido.' },
@@ -163,77 +119,18 @@ function Identifier() {
   );
 }
 
-export default function Models() {
+export default function Settings() {
   const t = useTheme();
-  const selected = useAssistantId();
-  const st = useModelState();
-  const recommended = recommendedAssistant();
-  useFocusEffect(useCallback(() => refreshModelStatus(), []));
-
-  /** Selects the assistant; if it is too heavy for this phone, asks for confirmation. */
-  const pick = (a: AssistantOption, then?: () => void) => {
-    const go = () => {
-      selectAssistant(a.id);
-      then?.();
-    };
-    if (!isTooHeavy(a)) return go();
-    Alert.alert('Modelo pesado', `«${a.label}» pide más memoria de la que parece tener tu móvil (${ramLabel()}). Puede ir muy lento o cerrarse. ¿Continuar?`, [
-      { text: 'Cancelar', style: 'cancel' },
-      { text: 'Continuar', onPress: go },
-    ]);
-  };
-
-  const confirmDelete = (title: string, files: RemoteFile[], after?: () => void) =>
-    Alert.alert(title, 'Se borrará del dispositivo. Podrás volver a descargarlo.', [
-      { text: 'Cancelar', style: 'cancel' },
-      {
-        text: 'Eliminar',
-        style: 'destructive',
-        onPress: () => {
-          after?.();
-          files.forEach(deleteFile);
-        },
-      },
-    ]);
-
   return (
-    <ScrollView style={{ backgroundColor: t.bg }} contentContainerStyle={s.pad}>
+    <ScrollView style={{ backgroundColor: t.bg }} contentContainerStyle={s.pad} keyboardShouldPersistTaps="handled">
       <Text style={[s.intro, { color: t.muted }]}>
-        Por defecto todo funciona en tu móvil, sin cuentas ni claves: el identificador ya viene incluido y el asistente se descarga una sola vez (mejor con Wi-Fi). Si quieres, puedes identificar con otro servicio.
+        Por defecto todo funciona en tu móvil, sin cuentas ni claves: el identificador ya viene incluido. Si quieres, puedes identificar con otro servicio.
       </Text>
 
       <Identifier />
 
-      <Text style={[s.section, { color: t.text }]}>Asistente de jardinería</Text>
-      <Text style={{ color: t.muted, marginBottom: 4 }}>Analiza el estado de tus plantas y conversa contigo. Tu móvil tiene {ramLabel()}: te recomendamos «{recommended.label}».</Text>
-
-      {ASSISTANTS.map((a) => {
-        const files = [a.model, a.mmproj];
-        const ready = isGroupReady(files, st);
-        const isSel = selected === a.id;
-        return (
-          <Card key={a.id} style={{ gap: 10, borderColor: isSel ? t.primary : t.border, borderWidth: isSel ? 2 : 1 }}>
-            <Pressable onPress={() => pick(a)} style={{ gap: 4 }}>
-              <Text style={[s.h, { color: t.text }]}>
-                {isSel ? '◉ ' : '○ '}
-                {a.label}
-              </Text>
-              <Text style={{ color: t.muted }}>{a.description}</Text>
-              {a.id === recommended.id ? <Text style={{ color: t.primary, fontWeight: '600' }}>★ Recomendado para tu móvil</Text> : null}
-              {isTooHeavy(a) ? <Text style={{ color: t.warn }}>Puede ir lento o cerrarse en este móvil.</Text> : null}
-              {ready ? <Text style={{ color: t.primary, fontWeight: '600' }}>✓ Descargado</Text> : null}
-            </Pressable>
-            <GroupStatus
-              files={files}
-              onDownload={() => pick(a, () => void downloadMany(files))}
-              onDelete={() => confirmDelete(`Eliminar ${a.label}`, files, () => void releaseAssistant())}
-            />
-          </Card>
-        );
-      })}
-
       <Text style={{ color: t.muted, fontSize: 12, marginTop: 8 }}>
-        Identificación de plantas: modelo Iris 9 de brunopaiva15, licencia CC BY 4.0 (huggingface.co/brunopaiva15/iris).
+        Identificación en el móvil: modelo Iris 9 de brunopaiva15, licencia CC BY 4.0 (huggingface.co/brunopaiva15/iris).
       </Text>
     </ScrollView>
   );

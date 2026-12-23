@@ -6,7 +6,7 @@
 
 <img src="app/assets/icon.png" alt="Gardener icon" width="120">
 
-Android gardening assistant that runs entirely on the phone by default: no accounts, no API keys and no cost per use. Optionally, plants can be identified with your own Pl@ntNet key or with a server on your PC. Built with Expo (React Native). The interface is in Spanish, where the app is called "Jardinero".
+Android plant identification and care app that runs entirely on the phone by default: no accounts, no API keys and no cost per use. Optionally, plants can be identified with your own Pl@ntNet key or with a server on your PC. Built with Expo (React Native). The interface is in Spanish, where the app is called "Jardinero".
 
 **[⬇ Download the APK](https://github.com/FacundoBacigalupi/gardener/releases/latest)**
 
@@ -15,8 +15,7 @@ Android gardening assistant that runs entirely on the phone by default: no accou
 <table>
 <tr>
 <td align="center"><img src="Docs/img/identificar.jpg" alt="Adding a plant: photo of an azalea and suggested species with their confidence" width="240"><br>Identification</td>
-<td align="center"><img src="Docs/img/planta.jpg" alt="A peace lily with its care sheet and the conversation" width="240"><br>Plant and chat</td>
-<td align="center"><img src="Docs/img/modelos.jpg" alt="Choosing and downloading the assistant" width="240"><br>Assistant models</td>
+<td align="center"><img src="Docs/img/planta.jpg" alt="A peace lily with its care sheet" width="240"><br>Plant and care sheet</td>
 </tr>
 </table>
 
@@ -25,12 +24,11 @@ Android gardening assistant that runs entirely on the phone by default: no accou
 - **Plant identification** from a photo, among about 1,570 species
 - **Your plants**, each with its own history
 - **Care sheets** (light, water, soil, temperature and common problems) for the species that have one
-- **Chat** about a plant's condition, with photos
-- **Offline**: a connection is only needed to download the assistant the first time (550 MB to 3.3 GB)
+- **Offline**: identification and care sheets work without a connection
 
 ## Good to know
 
-Identification and advice can be wrong. The care sheets are general guidance that no specialist has reviewed. Do not use the app to decide whether a plant is edible or safe for pets.
+Identification can be wrong. The care sheets are general guidance that no specialist has reviewed. Do not use the app to decide whether a plant is edible or safe for pets.
 
 ## Technology
 
@@ -38,7 +36,6 @@ Identification and advice can be wrong. The care sheets are general guidance tha
 |---|---|
 | App | Expo, React Native, TypeScript |
 | Identification | [Iris 9](https://huggingface.co/brunopaiva15/iris) on TensorFlow Lite |
-| Assistant | Qwen3-VL, Gemma 3 or SmolVLM2 on llama.cpp (`llama.rn`) |
 | Database | SQLite on the device |
 | Builds | EAS |
 

@@ -54,13 +54,9 @@ export function getDb() {
   return dbPromise;
 }
 
-export async function listPlants(): Promise<(Plant & { last_text: string | null })[]> {
+export async function listPlants(): Promise<Plant[]> {
   const db = await getDb();
-  return db.getAllAsync(
-    `SELECT p.*, (SELECT text FROM entries e WHERE e.plant_id = p.id AND e.role = 'assistant'
-                  ORDER BY e.id DESC LIMIT 1) AS last_text
-       FROM plants p ORDER BY p.created_at DESC`,
-  );
+  return db.getAllAsync('SELECT * FROM plants ORDER BY created_at DESC');
 }
 
 export async function getPlant(id: number): Promise<Plant | null> {

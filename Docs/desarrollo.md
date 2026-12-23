@@ -2,7 +2,7 @@
 
 # Desarrollo y compilación
 
-Hay código nativo (TFLite, llama.cpp), así que **no funciona en Expo Go**: hace falta un development build.
+Hay código nativo (TFLite), así que **no funciona en Expo Go**: hace falta un development build.
 
 ## Instalar
 
@@ -10,8 +10,6 @@ Hay código nativo (TFLite, llama.cpp), así que **no funciona en Expo Go**: hac
 cd app
 npm install
 ```
-
-En Windows, `npm install` ejecuta el postinstall de `llama.rn` (descarga binarios). Si npm lo bloquea: `npm install-scripts approve llama.rn`. Si falla al extraer desde Git Bash, usa PowerShell o CMD.
 
 ## Probar en el móvil
 

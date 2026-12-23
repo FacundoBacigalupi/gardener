@@ -2,7 +2,7 @@
 
 # Development and builds
 
-There is native code (TFLite, llama.cpp), so it **does not work in Expo Go**: a development build is needed.
+There is native code (TFLite), so it **does not work in Expo Go**: a development build is needed.
 
 ## Install
 
@@ -10,8 +10,6 @@ There is native code (TFLite, llama.cpp), so it **does not work in Expo Go**: a 
 cd app
 npm install
 ```
-
-On Windows, `npm install` runs the `llama.rn` postinstall (it downloads binaries). If npm blocks it: `npm install-scripts approve llama.rn`. If extraction fails from Git Bash, use PowerShell or CMD.
 
 ## Testing on the phone
 

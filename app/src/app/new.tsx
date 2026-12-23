@@ -1,17 +1,14 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { ActivityIndicator, Alert, Image, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
 import { PlantCropper, type SourcePhoto } from '../components/PlantCropper';
 import { Button, Card } from '../components/ui';
-import { identifyWithAssistant } from '../lib/assistant';
 import type { Prediction } from '../lib/classifier';
 import { confidenceLevel } from '../lib/confidence';
 import { identifyPlant, type Identification } from '../lib/identify';
 import { createPlant } from '../lib/db';
 import { preparePhoto, savePhoto } from '../lib/images';
-import { isGroupReady, useModelState } from '../lib/models';
-import { useAssistant } from '../lib/settings';
-import { commonName, isKnownSpecies, searchSpecies } from '../lib/names';
+import { commonName, searchSpecies } from '../lib/names';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { askPhoto } from '../lib/picker';
 import { useTheme } from '../lib/theme';
@@ -21,15 +18,6 @@ const LOCATIONS = ['Interior', 'Exterior', 'Terraza / balcón', 'Invernadero'];
 export default function NewPlant() {
   const t = useTheme();
   const insets = useSafeAreaInsets();
-  const assistant = useAssistant();
-  const models = useModelState();
-  // SmolVLM is too small to recognize species: only the larger ones are asked.
-  const canAsk = assistant.id !== 'smolvlm2-500m' && isGroupReady([assistant.model, assistant.mmproj], models);
-  const [second, setSecond] = useState<{ species: string; common: string | null } | null>(null);
-  const [asking, setAsking] = useState(false);
-  const request = useRef(0);
-  const hint = useRef<(() => void) | null>(null);
-
   const [photo, setPhoto] = useState<string | null>(null);
   const [framing, setFraming] = useState<SourcePhoto | null>(null);
   const [busy, setBusy] = useState(false);
@@ -37,29 +25,9 @@ export default function NewPlant() {
   const [info, setInfo] = useState<Pick<Identification, 'source' | 'calibrated' | 'notice'> | null>(null);
   const [species, setSpecies] = useState('');
   // Where the chosen species comes from.
-  const [source, setSource] = useState<'classifier' | 'assistant' | 'user'>('classifier');
+  const [source, setSource] = useState<'classifier' | 'user'>('classifier');
   const [nickname, setNickname] = useState('');
   const [location, setLocation] = useState(LOCATIONS[0]);
-
-  /** Asks the assistant in the background; discarded if the photo changes. */
-  const askSecondOpinion = async (uri: string) => {
-    const id = ++request.current;
-    hint.current?.();
-    setSecond(null);
-    if (!canAsk) return;
-    setAsking(true);
-    try {
-      const pending = identifyWithAssistant(assistant, uri);
-      hint.current = pending.cancel;
-      const r = await pending.promise;
-      // Only a hint: it never changes the choice on its own.
-      if (id === request.current) setSecond(r);
-    } catch {
-      // Only an aid: if it fails, the classifier candidates remain.
-    } finally {
-      if (id === request.current) setAsking(false);
-    }
-  };
 
   const take = async () => {
     const uri = await askPhoto();
@@ -85,7 +53,6 @@ export default function NewPlant() {
       setPreds(p);
       setSpecies(p[0]?.label ?? '');
       setSource('classifier');
-      void askSecondOpinion(saved);
     } catch (e: any) {
       Alert.alert('No se pudo identificar', String(e?.message ?? e));
     } finally {
@@ -93,18 +60,16 @@ export default function NewPlant() {
     }
   };
 
-  const choose = (name: string, from: 'classifier' | 'assistant' | 'user') => {
+  const choose = (name: string, from: 'classifier' | 'user') => {
     setSpecies(name);
     setSource(from);
   };
 
-  const save = async (analyze: boolean) => {
+  const save = async () => {
     if (!photo) return;
-    request.current++; // the hint no longer matters
-    hint.current?.();
     const name = species.trim() || 'Planta sin identificar';
-    // Database convention: >0 classifier, 0 user, -1 assistant.
-    const conf = source === 'assistant' ? -1 : source === 'classifier' ? (preds.find((x) => x.label === species)?.score ?? 0) : 0;
+    // Database convention: >0 classifier, 0 user (-1 was an unverified name from the removed assistant).
+    const conf = source === 'classifier' ? (preds.find((x) => x.label === species)?.score ?? 0) : 0;
     const id = await createPlant({
       nickname: nickname.trim() || (commonName(name)?.split(',')[0] ?? name),
       species: name,
@@ -112,7 +77,7 @@ export default function NewPlant() {
       location,
       cover_uri: photo,
     });
-    router.replace({ pathname: '/plant/[id]', params: { id: String(id), first: analyze ? '1' : '0' } });
+    router.replace({ pathname: '/plant/[id]', params: { id: String(id) } });
   };
 
   const level = confidenceLevel(preds[0]?.score ?? 0);
@@ -141,27 +106,6 @@ export default function NewPlant() {
 
         {preds.length > 0 && (
           <>
-            {canAsk && (asking || second) ? (
-              <Pressable disabled={!second} onPress={() => second && choose(second.species, isKnownSpecies(second.species) ? 'user' : 'assistant')}>
-                <Card style={{ gap: 4, backgroundColor: t.primarySoft, borderColor: species === second?.species ? t.primary : t.border, borderWidth: species === second?.species ? 2 : 1 }}>
-                  <Text style={{ color: t.muted, fontWeight: '600' }}>Según el asistente (toca para elegirla)</Text>
-                  {second && !isKnownSpecies(second.species) ? (
-                    <Text style={{ color: t.warn }}>Nombre sin verificar: no está en el catálogo y puede ser inventado.</Text>
-                  ) : null}
-                  {second ? (
-                    <Text style={{ color: t.text, fontSize: 16 }}>
-                      {commonName(second.species)?.split(',')[0] ?? ''} <Text style={{ fontStyle: 'italic' }}>{second.species}</Text>
-                    </Text>
-                  ) : (
-                    <View style={s.predRow}>
-                      <ActivityIndicator color={t.primary} />
-                      <Text style={{ color: t.text }}>Mirando la foto… puede tardar un minuto</Text>
-                    </View>
-                  )}
-                </Card>
-              </Pressable>
-            ) : null}
-
             <Text style={[s.label, { color: t.text }]}>¿Es alguna de estas?</Text>
             {preds.map((p) => (
               <Pressable key={p.label} onPress={() => choose(p.label, 'classifier')}>
@@ -225,8 +169,7 @@ export default function NewPlant() {
               ))}
             </View>
 
-            <Button title="Guardar y analizar su estado" onPress={() => save(true)} disabled={busy} style={{ marginTop: 8 }} />
-            <Button title="Solo guardar" kind="soft" onPress={() => save(false)} disabled={busy} />
+            <Button title="Guardar planta" onPress={save} disabled={busy} style={{ marginTop: 8 }} />
             <Text style={{ color: t.muted, fontSize: 12, textAlign: 'center' }}>
               La identificación automática puede equivocarse. No consumas ni des a mascotas ninguna planta basándote solo en esta app.
             </Text>

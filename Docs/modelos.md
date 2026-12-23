@@ -5,7 +5,7 @@
 ## Clasificador: Iris 9
 
 - Archivo: `app/assets/models/iris9.tflite` (9 MB, incluido en la app).
-- Origen: [brunopaiva15/iris](https://huggingface.co/brunopaiva15/iris), licencia **CC BY 4.0** (obliga a acreditar al autor; el crédito está en la pestaña Modelos).
+- Origen: [brunopaiva15/iris](https://huggingface.co/brunopaiva15/iris), licencia **CC BY 4.0** (obliga a acreditar al autor; el crédito está en la pestaña Ajustes).
 - Entrada: `float32 [1,320,320,3]` con valores 0–255. La normalización va dentro del modelo.
 - Salida: 1.569 probabilidades, una por especie.
 - Preprocesado: cuadrado central → 366 px → recorte central de 320 px.
@@ -38,7 +38,7 @@ El repositorio de Iris describe además un «Iris 10», pero en diciembre de 202
 
 ## Identificador de plantas: tres formas
 
-Se elige en la pestaña Modelos. Solo la primera no necesita nada.
+Se elige en la pestaña Ajustes. Solo la primera no necesita nada.
 
 | Opción | Adónde va la foto | Qué necesita |
 |---|---|---|
@@ -58,20 +58,6 @@ Si la opción remota elegida falla (sin red, sin cuota, PC apagado, clave o cód
 - La clave de Pl@ntNet y el código del PC se guardan en el almacén cifrado del sistema (`expo-secure-store`), no en la base de datos, y la pantalla solo muestra sus últimos caracteres. La clave va en la URL al enviarla, como pide la API de Pl@ntNet.
 - Sin probar en un móvil: Pl@ntNet y el servidor del PC desde la app. El servidor del PC se probó desde el PC con fotos reales.
 
-## Asistentes (visión + lenguaje, vía `llama.rn`)
+## Retirado: el asistente de chat
 
-Se descargan desde Hugging Face (repos `ggml-org`) a elección del usuario.
-
-| Asistente | Descarga | RAM mínima usada por la app |
-|---|---|---|
-| SmolVLM2 500M | ≈ 550 MB | cualquiera |
-| Qwen3-VL 2B (recomendado) | ≈ 2,3 GB | 5,3 GB |
-| Gemma 3 4B | ≈ 3,3 GB | 7 GB |
-
-Ajustes: contexto 4096, respuesta máx. 350 tokens, temperatura 0,3, penalización de repetición 1,2. En Android corre en CPU.
-
-**Límites**
-
-- Pueden inventar datos; con nombres de especies se ha visto («Pachira aquiflora»).
-- El diagnóstico del estado no está evaluado, y no se ha probado con una planta enferma.
-- SmolVLM es muy limitado en español.
+Versiones anteriores tenían un asistente local (Qwen3-VL, Gemma 3 o SmolVLM2 sobre llama.cpp, descargado desde la app) que conversaba sobre el estado de una planta. Se quitó para acortar mucho las compilaciones y reducir el tamaño de la app. Las conversaciones ya guardadas se siguen mostrando, solo de lectura.

@@ -6,7 +6,7 @@
 
 <img src="app/assets/icon.png" alt="Icono de Jardinero" width="120">
 
-Asistente de jardinería para Android que funciona entero en el teléfono por defecto: sin cuentas, sin claves y sin coste por uso. Opcionalmente, las plantas se pueden identificar con tu propia clave de Pl@ntNet o con un servidor en tu PC. Hecho con Expo (React Native).
+App de Android para identificar y cuidar plantas que funciona entero en el teléfono por defecto: sin cuentas, sin claves y sin coste por uso. Opcionalmente, las plantas se pueden identificar con tu propia clave de Pl@ntNet o con un servidor en tu PC. Hecho con Expo (React Native).
 
 **[⬇ Descargar el APK](https://github.com/FacundoBacigalupi/gardener/releases/latest)**
 
@@ -15,8 +15,7 @@ Asistente de jardinería para Android que funciona entero en el teléfono por de
 <table>
 <tr>
 <td align="center"><img src="Docs/img/identificar.jpg" alt="Alta de una planta: foto de una azalea y especies propuestas con su porcentaje" width="240"><br>Identificación</td>
-<td align="center"><img src="Docs/img/planta.jpg" alt="Un espatifilo con su ficha de cuidados y la conversación" width="240"><br>Planta y chat</td>
-<td align="center"><img src="Docs/img/modelos.jpg" alt="Elegir y descargar el asistente" width="240"><br>Asistentes</td>
+<td align="center"><img src="Docs/img/planta.jpg" alt="Un espatifilo con su ficha de cuidados" width="240"><br>Planta y ficha</td>
 </tr>
 </table>
 
@@ -25,12 +24,11 @@ Asistente de jardinería para Android que funciona entero en el teléfono por de
 - **Identifica la planta** a partir de una foto, entre unas 1.570 especies
 - **Guarda tus plantas**, cada una con su historial
 - **Fichas de cuidados** (luz, riego, sustrato, temperatura y problemas habituales) para las especies que las tienen
-- **Conversa** sobre el estado de una planta, con fotos
-- **Sin conexión**: solo hace falta para descargar el asistente la primera vez (de 550 MB a 3,3 GB)
+- **Sin conexión**: la identificación y las fichas funcionan sin red
 
 ## Conviene saber
 
-La identificación y los consejos pueden equivocarse. Las fichas son una guía general que no ha revisado ningún especialista. No uses la app para decidir si una planta se puede comer o es segura para mascotas.
+La identificación puede equivocarse. Las fichas son una guía general que no ha revisado ningún especialista. No uses la app para decidir si una planta se puede comer o es segura para mascotas.
 
 ## Cómo está hecho
 
@@ -38,7 +36,6 @@ La identificación y los consejos pueden equivocarse. Las fichas son una guía g
 |---|---|
 | App | Expo, React Native y TypeScript |
 | Identificación | [Iris 9](https://huggingface.co/brunopaiva15/iris) sobre TensorFlow Lite |
-| Asistente | Qwen3-VL, Gemma 3 o SmolVLM2 sobre llama.cpp (`llama.rn`) |
 | Datos | SQLite en el dispositivo |
 | Compilación | EAS |
 

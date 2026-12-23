@@ -1,10 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import * as SecureStore from 'expo-secure-store';
 import { getSetting, setSetting } from './db';
-import { recommendedAssistant } from './device';
-import { ASSISTANTS, type AssistantOption } from './models';
 
-let assistantId = recommendedAssistant().id;
 const listeners = new Set<() => void>();
 
 // How plants are identified: on the phone (default), with a Pl@ntNet key, or with a program
@@ -25,10 +22,6 @@ function persistPlain() {
 }
 
 export async function loadSettings() {
-  const saved = await getSetting('assistant');
-  if (saved && ASSISTANTS.some((a) => a.id === saved)) {
-    assistantId = saved;
-  }
   try {
     const raw = await getSetting('identifier');
     if (raw) {
@@ -81,25 +74,4 @@ export function useIdentifier(): IdentifierConfig {
     },
     () => identifier,
   );
-}
-
-export function selectAssistant(id: string) {
-  assistantId = id;
-  listeners.forEach((l) => l());
-  void setSetting('assistant', id);
-}
-
-export function useAssistantId(): string {
-  return useSyncExternalStore(
-    (cb) => {
-      listeners.add(cb);
-      return () => listeners.delete(cb);
-    },
-    () => assistantId,
-  );
-}
-
-export function useAssistant(): AssistantOption {
-  const id = useAssistantId();
-  return ASSISTANTS.find((a) => a.id === id) ?? ASSISTANTS[0];
 }

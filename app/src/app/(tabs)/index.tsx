@@ -4,14 +4,11 @@ import { router, useFocusEffect } from 'expo-router';
 import { Button, Card } from '../../components/ui';
 import { listPlants, type Plant } from '../../lib/db';
 import { commonName } from '../../lib/names';
-import { plainText } from '../../lib/text';
 import { useTheme } from '../../lib/theme';
-
-type Row = Plant & { last_text: string | null };
 
 export default function Home() {
   const t = useTheme();
-  const [plants, setPlants] = useState<Row[]>([]);
+  const [plants, setPlants] = useState<Plant[]>([]);
 
   useFocusEffect(
     useCallback(() => {
@@ -29,7 +26,7 @@ export default function Home() {
           <View style={s.empty}>
             <Text style={{ fontSize: 56 }}>🪴</Text>
             <Text style={[s.emptyTitle, { color: t.text }]}>Aún no tienes plantas</Text>
-            <Text style={{ color: t.muted, textAlign: 'center' }}>Hazle una foto a una planta y te diré cuál es y cómo está.</Text>
+            <Text style={{ color: t.muted, textAlign: 'center' }}>Hazle una foto a una planta y te diré cuál es y cómo cuidarla.</Text>
           </View>
         }
         renderItem={({ item }) => (
@@ -48,11 +45,6 @@ export default function Home() {
                   {commonName(item.species) ? `${commonName(item.species)!.split(',')[0]} · ` : ''}
                   {item.species}
                 </Text>
-                {item.last_text ? (
-                  <Text style={{ color: t.muted, marginTop: 4 }} numberOfLines={2}>
-                    {plainText(item.last_text)}
-                  </Text>
-                ) : null}
               </View>
             </Card>
           </Pressable>

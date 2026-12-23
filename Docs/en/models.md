@@ -5,7 +5,7 @@
 ## Classifier: Iris 9
 
 - File: `app/assets/models/iris9.tflite` (9 MB, bundled in the app).
-- Source: [brunopaiva15/iris](https://huggingface.co/brunopaiva15/iris), **CC BY 4.0** license (the author must be credited; the credit is in the Models tab).
+- Source: [brunopaiva15/iris](https://huggingface.co/brunopaiva15/iris), **CC BY 4.0** license (the author must be credited; the credit is in the Settings tab).
 - Input: `float32 [1,320,320,3]` with values 0–255. Normalization is inside the model.
 - Output: 1,569 probabilities, one per species.
 - Preprocessing: center square → 366 px → 320 px center crop.
@@ -38,7 +38,7 @@ The Iris repository also describes an "Iris 10", but in December 2026 its files 
 
 ## Plant identifier: three ways
 
-Chosen in the Models tab. Only the first needs nothing.
+Chosen in the Settings tab. Only the first needs nothing.
 
 | Option | Where the photo goes | Needs |
 |---|---|---|
@@ -58,20 +58,6 @@ If the chosen remote option fails (no network, no quota, PC off, wrong key or co
 - The Pl@ntNet key and the PC code are kept in the system's encrypted storage (`expo-secure-store`), not in the database, and the screen only shows their last characters. The key goes in the URL when sent, as the Pl@ntNet API requires.
 - Not tested on a phone: Pl@ntNet and the PC server from the app. The PC server was tested from the PC with real photos.
 
-## Assistants (vision + language, through `llama.rn`)
+## Removed: the chat assistant
 
-Downloaded from Hugging Face (`ggml-org` repos) at the user's choice.
-
-| Assistant | Download | Minimum RAM used by the app |
-|---|---|---|
-| SmolVLM2 500M | ≈ 550 MB | any |
-| Qwen3-VL 2B (recommended) | ≈ 2.3 GB | 5.3 GB |
-| Gemma 3 4B | ≈ 3.3 GB | 7 GB |
-
-Settings: context 4096, max reply 350 tokens, temperature 0.3, repetition penalty 1.2. On Android it runs on the CPU.
-
-**Limits**
-
-- They can make things up; it has been seen with species names ("Pachira aquiflora").
-- Health diagnosis has not been evaluated, and has not been tried with a sick plant.
-- SmolVLM is very limited in Spanish.
+Earlier versions had a local assistant (Qwen3-VL, Gemma 3 or SmolVLM2 on llama.cpp, downloaded from the app) that chatted about a plant's condition. It was removed to make builds much shorter and the app much smaller. Conversations already saved are still shown, read only.
