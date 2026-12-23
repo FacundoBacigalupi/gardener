@@ -15,7 +15,7 @@ export type Identification = {
 /** A failure with a message that can be shown as it is. */
 class RemoteError extends Error {}
 
-const TIMEOUT_MS = 30000;
+const TIMEOUT_MS = 60000; // a full-size photo upload on mobile data can be slow
 const IRIS = 'iris9';
 
 async function request(url: string, init: RequestInit, what: string): Promise<Response> {
@@ -23,8 +23,11 @@ async function request(url: string, init: RequestInit, what: string): Promise<Re
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
   try {
     return await fetch(url, { ...init, signal: controller.signal });
-  } catch {
-    throw new RemoteError(`No se pudo conectar con ${what}.`);
+  } catch (e) {
+    // Keep the real cause: a timeout and a refused connection need different fixes.
+    const timedOut = controller.signal.aborted;
+    const detail = timedOut ? `no respondió en ${TIMEOUT_MS / 1000} s` : e instanceof Error ? e.message : String(e);
+    throw new RemoteError(`No se pudo conectar con ${what} (${detail}).`);
   } finally {
     clearTimeout(timer);
   }
