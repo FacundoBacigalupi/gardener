@@ -20,6 +20,7 @@ Actualizado el 21 de diciembre de 2026.
 - Que el asistente aproveche bien las fichas.
 - El diagnóstico de una planta realmente enferma.
 - iOS.
+- Identificar con Pl@ntNet o con el servidor del PC (`scripts/serve.py`) desde la app; el servidor en sí se probó desde el PC.
 
 ## Ideas y pendientes
 

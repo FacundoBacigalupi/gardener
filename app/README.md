@@ -1,6 +1,6 @@
 # Gardener · Jardinero 🌱
 
-A gardening assistant that runs **100% on the device**: no API keys, no server and no cost per use.
+A gardening assistant that runs **100% on the device** by default: no API keys, no server and no cost per use. Identifying with a Pl@ntNet key or a PC on your Wi-Fi is optional.
 
 ```bash
 npm install

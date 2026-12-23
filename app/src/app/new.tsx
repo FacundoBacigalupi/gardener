@@ -4,8 +4,9 @@ import { router } from 'expo-router';
 import { PlantCropper, type SourcePhoto } from '../components/PlantCropper';
 import { Button, Card } from '../components/ui';
 import { identifyWithAssistant } from '../lib/assistant';
-import { classifyPlant, type Prediction } from '../lib/classifier';
+import type { Prediction } from '../lib/classifier';
 import { confidenceLevel } from '../lib/confidence';
+import { identifyPlant, type Identification } from '../lib/identify';
 import { createPlant } from '../lib/db';
 import { preparePhoto, savePhoto } from '../lib/images';
 import { isGroupReady, useModelState } from '../lib/models';
@@ -33,6 +34,7 @@ export default function NewPlant() {
   const [framing, setFraming] = useState<SourcePhoto | null>(null);
   const [busy, setBusy] = useState(false);
   const [preds, setPreds] = useState<Prediction[]>([]);
+  const [info, setInfo] = useState<Pick<Identification, 'source' | 'calibrated' | 'notice'> | null>(null);
   const [species, setSpecies] = useState('');
   // Where the chosen species comes from.
   const [source, setSource] = useState<'classifier' | 'assistant' | 'user'>('classifier');
@@ -78,7 +80,8 @@ export default function NewPlant() {
     try {
       const saved = await savePhoto(uri);
       setPhoto(saved);
-      const p = await classifyPlant(saved, 5);
+      const { predictions: p, ...rest } = await identifyPlant(saved, 5);
+      setInfo(rest);
       setPreds(p);
       setSpecies(p[0]?.label ?? '');
       setSource('classifier');
@@ -113,6 +116,7 @@ export default function NewPlant() {
   };
 
   const level = confidenceLevel(preds[0]?.score ?? 0);
+  const calibrated = info?.calibrated ?? true;
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView style={{ backgroundColor: t.bg }} contentContainerStyle={[s.pad, { paddingBottom: 48 + insets.bottom }]} keyboardShouldPersistTaps="handled">
@@ -177,12 +181,18 @@ export default function NewPlant() {
                 </Card>
               </Pressable>
             ))}
-            {source === 'classifier' && level === 'low' && (
+            {info?.notice ? <Text style={{ color: t.warn }}>{info.notice}</Text> : null}
+            {source === 'classifier' && !calibrated && (
+              <Text style={{ color: t.warn }}>
+                La confianza la calcula {info?.source === 'plantnet' ? 'Pl@ntNet' : 'el servidor del PC'} y no la hemos medido: compara siempre la foto con tu planta antes de guardar.
+              </Text>
+            )}
+            {source === 'classifier' && calibrated && level === 'low' && (
               <Text style={{ color: t.warn }}>
                 No estoy seguro: puede que no sea ninguna de estas, o que esta planta no esté en el catálogo. Prueba con la planta más de cerca y buena luz, o escribe la especie abajo si la conoces.
               </Text>
             )}
-            {source === 'classifier' && level === 'medium' && (
+            {source === 'classifier' && calibrated && level === 'medium' && (
               <Text style={{ color: t.warn }}>Confianza media: compara la foto con la planta y revisa también las otras opciones antes de guardar.</Text>
             )}
 

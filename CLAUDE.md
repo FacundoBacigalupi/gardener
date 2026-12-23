@@ -4,9 +4,9 @@ Mobile gardening app: photo of a plant → species, care sheet and an assistant 
 
 ## Project rules
 
-- **No API keys, no server, no cost per use.** This requirement defines the project: do not propose cloud services as part of the flow.
+- **Local by default: no API keys, no server, no cost per use.** The app must work fully on the phone with nothing configured. The user may choose, in the Models tab, to identify with their own Pl@ntNet key or with a server on their PC; both are optional, never the default, and when they fail the phone's model answers. Do not add any other cloud service or make a remote one required.
 - Commits, code comments and repository files go in **English**. The app's interface and the assistant prompts are in Spanish.
-- The **classifier** decides the species, not the language model. What the assistant says about the species is an unverified hint.
+- The **classifier** (whichever identifier is chosen) decides the species, not the language model. What the assistant says about the species is an unverified hint.
 - Do not present as certain what is not (species, diagnosis, care sheets).
 - Before using an Expo API, check the documentation of the installed version (see [app/AGENTS.md](app/AGENTS.md)).
 

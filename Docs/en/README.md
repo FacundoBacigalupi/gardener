@@ -2,7 +2,7 @@
 
 # Gardener (Jardinero) documentation
 
-A gardening assistant that runs entirely on the phone: no accounts, no keys and no cost per use.
+A gardening assistant that runs entirely on the phone by default: no accounts, no keys and no cost per use. Optionally, plants can be identified with a Pl@ntNet key or a server on your PC.
 
 ## What it does
 

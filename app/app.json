@@ -13,7 +13,10 @@
       "infoPlist": {
         "NSCameraUsageDescription": "Gardener usa la cámara para identificar tus plantas y revisar su estado.",
         "NSPhotoLibraryUsageDescription": "Gardener necesita acceder a tus fotos para analizar tus plantas.",
-        "CFBundleAllowMixedLocalizations": true
+        "CFBundleAllowMixedLocalizations": true,
+        "NSAppTransportSecurity": {
+          "NSAllowsLocalNetworking": true
+        }
       }
     },
     "android": {
@@ -48,10 +51,12 @@
         "expo-build-properties",
         {
           "android": {
-            "minSdkVersion": 26
+            "minSdkVersion": 26,
+            "usesCleartextTraffic": true
           }
         }
-      ]
+      ],
+      "expo-secure-store"
     ],
     "extra": {
       "router": {

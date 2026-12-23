@@ -10,7 +10,7 @@ Expo SDK 58, React Native 0.88, React 19.3, TypeScript y Expo Router. Android es
 |---|---|
 | `_layout.tsx` | Navegación principal y carga inicial |
 | `(tabs)/index.tsx` | Lista «Mis plantas» |
-| `(tabs)/models.tsx` | Descarga y selección del asistente, crédito del clasificador |
+| `(tabs)/models.tsx` | Elección del identificador (móvil, Pl@ntNet, PC), descarga y selección del asistente, crédito del clasificador |
 | `new.tsx` | Foto, encuadre, identificación y alta |
 | `plant/[id].tsx` | Ficha, historial y chat |
 
@@ -25,12 +25,14 @@ Expo SDK 58, React Native 0.88, React 19.3, TypeScript y Expo Router. Android es
 | Módulo | Responsabilidad |
 |---|---|
 | `classifier.ts` | Preprocesado y ejecución del modelo TFLite |
+| `identify.ts` | Elige quién identifica: el móvil, Pl@ntNet o el servidor del PC; si uno remoto falla, responde el móvil |
+| `confidence.ts` | Niveles de confianza (alta, media, baja) y cuándo una especie es dudosa |
 | `chat.ts` | Respuestas en segundo plano, cancelación y reintento |
 | `text.ts` | Limpia el Markdown de las respuestas |
 | `assistant.ts` | Carga de llama.cpp, prompts, historial, corte de bucles y cola de peticiones cancelables |
 | `models.ts` | Catálogo de asistentes y descargas |
 | `device.ts` | RAM del móvil y asistente recomendado |
-| `settings.ts` | Asistente elegido |
+| `settings.ts` | Asistente e identificador elegidos (la clave de Pl@ntNet y el código del PC van en el almacén cifrado del sistema; la elección y la dirección del PC, en la base de datos) |
 | `care.ts` | Ficha por especie o género |
 | `names.ts` | Nombres en español, búsqueda y validación de nombres |
 | `images.ts` | Preparar y guardar fotos |
@@ -42,7 +44,7 @@ Expo SDK 58, React Native 0.88, React 19.3, TypeScript y Expo Router. Android es
 
 ```
 askPhoto → preparePhoto (≤2048 px, orientada) → PlantCropper (recorte cuadrado)
-        → savePhoto (≤768 px) → classifyPlant (5 candidatas)
+        → savePhoto (≤768 px) → identifyPlant (5 candidatas)
                               → identifyWithAssistant (pista, en segundo plano)
         → createPlant → plant/[id] (analiza enseguida, salvo con «Solo guardar»)
 ```

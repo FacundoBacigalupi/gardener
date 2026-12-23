@@ -36,6 +36,28 @@ La app no dice nada especial con confianza alta, pide comparar con la planta con
 
 El repositorio de Iris describe además un «Iris 10», pero en diciembre de 2026 sus archivos no estaban publicados.
 
+## Identificador de plantas: tres formas
+
+Se elige en la pestaña Modelos. Solo la primera no necesita nada.
+
+| Opción | Adónde va la foto | Qué necesita |
+|---|---|---|
+| **En el móvil** (por defecto) | A ningún sitio | Nada: Iris 9 viene con la app |
+| **Pl@ntNet** | `my-api.plantnet.org` | Tu propia clave de la API (cuenta gratuita en my.plantnet.org; el plan gratuito permite 500 identificaciones al día, que se reponen a medianoche UTC) |
+| **Servidor en el PC** | A tu PC, en el mismo Wi-Fi | `python scripts/serve.py` funcionando allí |
+
+Si la opción remota elegida falla (sin red, sin cuota, PC apagado, clave o código incorrectos), responde el modelo del móvil y la pantalla dice por qué.
+
+**Los niveles de confianza solo valen para Iris 9.** `lib/confidence.ts` se midió con sus puntuaciones. Las de Pl@ntNet, y las de cualquier otro modelo que sirva el PC, son distintas: la app muestra entonces un aviso simple de «confianza no medida, compara con tu planta» en vez de los niveles. El servidor del PC dice qué modelo respondió (`iris9` u otro) y la app solo aplica los niveles a `iris9`.
+
+**Servidor del PC** (`app/scripts/serve.py`, requiere `pip install numpy pillow ai-edge-litert`). Por ahora sirve Iris 9 con el mismo preprocesado que el móvil; está hecho para añadir un modelo mejor como una clase en `MODELS` y elegirlo con `--model`. Imprime las direcciones y un código (guardado en `app/.serve-token`, ignorado por git); escríbelos en la app y pulsa *Probar conexión*. Usa HTTP sin cifrar, así que es solo para tu red de casa: no abras su puerto a internet. Si el móvil no conecta, permite Python en el cortafuegos de Windows para redes privadas.
+
+**Notas**
+
+- La app permite tráfico HTTP sin cifrar (`usesCleartextTraffic` en `app.json`) para hablar con el PC. Cambiarlo exige un APK nuevo.
+- La clave de Pl@ntNet y el código del PC se guardan en el almacén cifrado del sistema (`expo-secure-store`), no en la base de datos, y la pantalla solo muestra sus últimos caracteres. La clave va en la URL al enviarla, como pide la API de Pl@ntNet.
+- Sin probar en un móvil: Pl@ntNet y el servidor del PC desde la app. El servidor del PC se probó desde el PC con fotos reales.
+
 ## Asistentes (visión + lenguaje, vía `llama.rn`)
 
 Se descargan desde Hugging Face (repos `ggml-org`) a elección del usuario.

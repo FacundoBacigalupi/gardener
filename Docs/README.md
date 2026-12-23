@@ -2,7 +2,7 @@
 
 # Documentación de Gardener (Jardinero)
 
-Asistente de jardinería que funciona entero en el teléfono: sin cuentas, sin claves y sin coste por uso.
+Asistente de jardinería que funciona entero en el teléfono por defecto: sin cuentas, sin claves y sin coste por uso. Opcionalmente, las plantas se pueden identificar con una clave de Pl@ntNet o con un servidor en tu PC.
 
 ## Qué hace
 

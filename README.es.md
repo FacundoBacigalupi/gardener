@@ -6,7 +6,7 @@
 
 <img src="app/assets/icon.png" alt="Icono de Jardinero" width="120">
 
-Asistente de jardinería para Android que funciona entero en el teléfono: sin cuentas, sin claves y sin coste por uso. Hecho con Expo (React Native).
+Asistente de jardinería para Android que funciona entero en el teléfono por defecto: sin cuentas, sin claves y sin coste por uso. Opcionalmente, las plantas se pueden identificar con tu propia clave de Pl@ntNet o con un servidor en tu PC. Hecho con Expo (React Native).
 
 **[⬇ Descargar el APK](https://github.com/FacundoBacigalupi/gardener/releases/latest)**
 

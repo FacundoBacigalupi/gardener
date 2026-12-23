@@ -6,7 +6,7 @@
 
 <img src="app/assets/icon.png" alt="Gardener icon" width="120">
 
-Android gardening assistant that runs entirely on the phone: no accounts, no API keys and no cost per use. Built with Expo (React Native). The interface is in Spanish, where the app is called "Jardinero".
+Android gardening assistant that runs entirely on the phone by default: no accounts, no API keys and no cost per use. Optionally, plants can be identified with your own Pl@ntNet key or with a server on your PC. Built with Expo (React Native). The interface is in Spanish, where the app is called "Jardinero".
 
 **[⬇ Download the APK](https://github.com/FacundoBacigalupi/gardener/releases/latest)**
 

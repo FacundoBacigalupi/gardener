@@ -20,6 +20,7 @@ Updated on December 21, 2026.
 - Whether the assistant makes good use of the care sheets.
 - Diagnosing a really sick plant.
 - iOS.
+- Identifying with Pl@ntNet or with the PC server (`scripts/serve.py`) from the app; the server itself was tried from the PC.
 
 ## Ideas and TODO
 

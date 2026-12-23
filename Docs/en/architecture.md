@@ -10,7 +10,7 @@ Expo SDK 58, React Native 0.88, React 19.3, TypeScript and Expo Router. Android 
 |---|---|
 | `_layout.tsx` | Main navigation and initial loading |
 | `(tabs)/index.tsx` | "My plants" list |
-| `(tabs)/models.tsx` | Assistant download and selection, classifier credit |
+| `(tabs)/models.tsx` | Plant identifier choice (phone, Pl@ntNet, PC), assistant download and selection, classifier credit |
 | `new.tsx` | Photo, framing, identification and creation |
 | `plant/[id].tsx` | Care sheet, history and chat |
 
@@ -25,12 +25,14 @@ Expo SDK 58, React Native 0.88, React 19.3, TypeScript and Expo Router. Android 
 | Module | Responsibility |
 |---|---|
 | `classifier.ts` | Preprocessing and running the TFLite model |
+| `identify.ts` | Chooses who identifies: the phone, Pl@ntNet or the PC server; falls back to the phone if a remote one fails |
+| `confidence.ts` | Confidence levels (high, medium, low) and when a species is doubtful |
 | `chat.ts` | Background replies, cancel and retry |
 | `text.ts` | Strips Markdown from replies |
 | `assistant.ts` | llama.cpp loading, prompts, history, loop cutting and cancellable request queue |
 | `models.ts` | Assistant catalog and downloads |
 | `device.ts` | Phone RAM and recommended assistant |
-| `settings.ts` | Chosen assistant |
+| `settings.ts` | Chosen assistant and identifier (the Pl@ntNet key and the PC code go in the system's encrypted storage; the choice and the PC address in the database) |
 | `care.ts` | Care sheet by species or genus |
 | `names.ts` | Spanish names, search and name validation |
 | `images.ts` | Prepare and save photos |
@@ -42,7 +44,7 @@ Expo SDK 58, React Native 0.88, React 19.3, TypeScript and Expo Router. Android 
 
 ```
 askPhoto → preparePhoto (≤2048 px, oriented) → PlantCropper (square crop)
-        → savePhoto (≤768 px) → classifyPlant (5 candidates)
+        → savePhoto (≤768 px) → identifyPlant (5 candidates)
                               → identifyWithAssistant (hint, in the background)
         → createPlant → plant/[id] (analyzes right away, except with "Save only")
 ```
