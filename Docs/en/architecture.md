@@ -12,7 +12,7 @@ Expo SDK 58, React Native 0.88, React 19.3, TypeScript and Expo Router. Android 
 | `(tabs)/index.tsx` | "My plants" list |
 | `(tabs)/models.tsx` | Settings: plant identifier choice (phone, Pl@ntNet, PC), AI chat choice and key, and classifier credit |
 | `new.tsx` | Photo, framing, identification and creation |
-| `plant/[id].tsx` | Plant card (editable: nickname, species, location), care sheet and the chat (if an AI key is set) |
+| `plant/[id].tsx` | Plant card (editable: nickname, species, location), photo gallery (add more photos, view them all), care sheet and the chat (if an AI key is set) |
 
 ## Components (`app/src/components`)
 
@@ -64,8 +64,9 @@ Only if the user chose an AI and saved a key in Settings. `askAI` (`lib/ai.ts`) 
 |---|---|
 | `plants` | id, nickname, species, confidence, location, cover_uri, created_at |
 | `entries` | id, plant_id, role, text, image_uri, created_at |
+| `plant_photos` | id, plant_id, uri, created_at (photos added from the gallery) |
 | `kv` | key, value (settings) |
 
 `confidence` says where the species came from: **above 0** the classifier (its score), **0** the user, **-1** an unverified name from the assistant that earlier versions had. Below 0.5 (except 0) it is treated as doubtful (`lib/confidence.ts`: the same 0.5 and 0.9 limits that split the "not sure", "medium" and "high" confidence messages when adding a plant).
 
-Photos go to `documents/photos`. Deleting a plant does not delete its photo files yet.
+Photos go to `documents/photos`. The gallery on the plant screen shows the cover, the photos added with the ＋ tile and the ones sent in the chat, once each; tapping one opens a full-screen viewer to swipe through them, and only the added ones can be removed. Removing a photo or deleting a plant does not delete the photo files yet. The chat does not use the gallery's added photos: the user attaches a photo to a message.

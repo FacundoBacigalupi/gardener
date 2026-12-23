@@ -12,7 +12,7 @@ Expo SDK 58, React Native 0.88, React 19.3, TypeScript y Expo Router. Android es
 | `(tabs)/index.tsx` | Lista «Mis plantas» |
 | `(tabs)/models.tsx` | Ajustes: elección del identificador (móvil, Pl@ntNet, PC), elección y clave de la IA del chat, y crédito del clasificador |
 | `new.tsx` | Foto, encuadre, identificación y alta |
-| `plant/[id].tsx` | Ficha de la planta (editable: apodo, especie y ubicación), ficha de cuidados y el chat (si hay clave de IA) |
+| `plant/[id].tsx` | Ficha de la planta (editable: apodo, especie y ubicación), galería de fotos (añadir más fotos y verlas todas), ficha de cuidados y el chat (si hay clave de IA) |
 
 ## Componentes (`app/src/components`)
 
@@ -64,8 +64,9 @@ Solo si el usuario eligió una IA y guardó una clave en Ajustes. `askAI` (`lib/
 |---|---|
 | `plants` | id, nickname, species, confidence, location, cover_uri, created_at |
 | `entries` | id, plant_id, role, text, image_uri, created_at |
+| `plant_photos` | id, plant_id, uri, created_at (fotos añadidas desde la galería) |
 | `kv` | key, value (ajustes) |
 
 `confidence` indica de dónde salió la especie: **mayor que 0** clasificador (es su puntuación), **0** el usuario, **-1** nombre sin verificar del asistente que tenían versiones anteriores. Por debajo de 0,5 (salvo 0) se trata como dudosa (`lib/confidence.ts`: los mismos límites de 0,5 y 0,9 separan los avisos de confianza «no estoy seguro», media y alta al añadir una planta).
 
-Las fotos van a `documents/photos`. Borrar una planta no borra todavía sus archivos de foto.
+Las fotos van a `documents/photos`. La galería de la pantalla de la planta muestra la portada, las fotos añadidas con el botón ＋ y las enviadas en el chat, una vez cada una; al tocar una se abre a pantalla completa para deslizar entre ellas, y solo las añadidas se pueden quitar. Quitar una foto o borrar una planta no borra todavía los archivos. El chat no usa las fotos añadidas a la galería: el usuario adjunta la foto a un mensaje.

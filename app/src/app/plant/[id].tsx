@@ -8,7 +8,8 @@ import { Button, Card } from '../../components/ui';
 import { AIError, askAI } from '../../lib/ai';
 import { careSheet } from '../../lib/care';
 import { isDoubtful } from '../../lib/confidence';
-import { addEntry, deletePlant, getPlant, listEntries, updatePlant, type Entry, type Plant } from '../../lib/db';
+import { Gallery, type GalleryPhoto } from '../../components/Gallery';
+import { addEntry, addPhoto, deletePhoto, deletePlant, getPlant, listEntries, listPhotos, updatePlant, type Entry, type Plant, type PlantPhoto } from '../../lib/db';
 import { savePhoto } from '../../lib/images';
 import { LOCATIONS } from '../../lib/locations';
 import { commonName, searchSpecies } from '../../lib/names';
@@ -36,8 +37,43 @@ export default function PlantScreen() {
   const [photo, setPhoto] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const scrollRef = useRef<ScrollViewInstance>(null);
+  const [extra, setExtra] = useState<PlantPhoto[]>([]);
+  const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState({ nickname: '', species: '', location: '' });
+
+  // Every photo of the plant, once each: the cover, the ones added here and those sent in the chat.
+  const gallery: GalleryPhoto[] = [];
+  const seen = new Set<string>();
+  const push = (g: GalleryPhoto) => {
+    if (!seen.has(g.uri)) {
+      seen.add(g.uri);
+      gallery.push(g);
+    }
+  };
+  if (plant?.cover_uri) push({ uri: plant.cover_uri, kind: 'cover' });
+  extra.forEach((x) => push({ uri: x.uri, kind: 'added', id: x.id }));
+  entries.forEach((e) => e.image_uri && push({ uri: e.image_uri, kind: 'chat' }));
+
+  const addGalleryPhoto = async () => {
+    const uri = await askPhoto();
+    if (!uri) return;
+    setAdding(true);
+    try {
+      const saved = await addPhoto(plantId, await savePhoto(uri));
+      setExtra((prev) => [...prev, saved]);
+    } catch (e: any) {
+      Alert.alert('No se pudo guardar la foto', String(e?.message ?? e));
+    } finally {
+      setAdding(false);
+    }
+  };
+
+  const removeGalleryPhoto = async (g: GalleryPhoto) => {
+    if (g.id === undefined) return;
+    await deletePhoto(g.id);
+    setExtra((prev) => prev.filter((x) => x.id !== g.id));
+  };
 
   const startEdit = () => {
     if (!plant) return;
@@ -62,6 +98,7 @@ export default function PlantScreen() {
       setLoaded(true);
     });
     void listEntries(plantId).then(setEntries);
+    void listPhotos(plantId).then(setExtra);
   }, [plantId]);
 
   /** Asks the AI to answer `user`, given the conversation before it, and saves the reply. */
@@ -156,6 +193,7 @@ export default function PlantScreen() {
         {plant ? (
           <>
             {plant.cover_uri ? <Image source={{ uri: plant.cover_uri }} style={s.cover} /> : null}
+            <Gallery photos={gallery} onAdd={addGalleryPhoto} onRemove={removeGalleryPhoto} busy={adding} />
             {editing ? (
               <Card style={{ gap: 8 }}>
                 <Text style={[s.heading, { color: t.text }]}>Editar planta</Text>

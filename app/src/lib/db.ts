@@ -10,6 +10,13 @@ export type Plant = {
   created_at: number;
 };
 
+export type PlantPhoto = {
+  id: number;
+  plant_id: number;
+  uri: string;
+  created_at: number;
+};
+
 export type Entry = {
   id: number;
   plant_id: number;
@@ -46,6 +53,13 @@ export function getDb() {
           created_at INTEGER NOT NULL
         );
         CREATE INDEX IF NOT EXISTS idx_entries_plant ON entries(plant_id, id);
+        CREATE TABLE IF NOT EXISTS plant_photos (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          plant_id INTEGER NOT NULL REFERENCES plants(id) ON DELETE CASCADE,
+          uri TEXT NOT NULL,
+          created_at INTEGER NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS idx_photos_plant ON plant_photos(plant_id, id);
         CREATE TABLE IF NOT EXISTS kv (key TEXT PRIMARY KEY, value TEXT NOT NULL);
       `);
       return db;
@@ -91,6 +105,23 @@ export async function updatePlantCover(id: number, uri: string) {
 export async function deletePlant(id: number) {
   const db = await getDb();
   await db.runAsync('DELETE FROM plants WHERE id = ?', id);
+}
+
+export async function listPhotos(plantId: number): Promise<PlantPhoto[]> {
+  const db = await getDb();
+  return db.getAllAsync<PlantPhoto>('SELECT * FROM plant_photos WHERE plant_id = ? ORDER BY id ASC', plantId);
+}
+
+export async function addPhoto(plantId: number, uri: string): Promise<PlantPhoto> {
+  const db = await getDb();
+  const created_at = Date.now();
+  const r = await db.runAsync('INSERT INTO plant_photos (plant_id, uri, created_at) VALUES (?, ?, ?)', plantId, uri, created_at);
+  return { id: r.lastInsertRowId, plant_id: plantId, uri, created_at };
+}
+
+export async function deletePhoto(id: number) {
+  const db = await getDb();
+  await db.runAsync('DELETE FROM plant_photos WHERE id = ?', id);
 }
 
 export async function listEntries(plantId: number): Promise<Entry[]> {
