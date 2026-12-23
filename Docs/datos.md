@@ -14,6 +14,10 @@ Nombre científico → nombre en español. Cubre 1.087 de las 1.569 especies (69
 
 Orígenes: Wikidata, GBIF y correcciones manuales. Los nombres automáticos no están revisados: algunos son regionales, raros o erróneos. Conserva además entradas de especies del clasificador anterior, que no molestan.
 
+## `families.json`
+
+Género → familia botánica, para los 865 géneros del catálogo. Alimenta la tarjeta básica que recibe toda planta («Familia: ..., Género: ...»), también las que no tienen ficha de cuidados. Origen: GBIF (público, sin clave; solo se envían nombres de géneros), con 18 géneros puestos a mano en `scripts/gbif_families.py` porque GBIF no los resuelve sin ambigüedad.
+
 ## `careSheets.json`
 
 206 fichas por género (o especie, cuando difiere): luz, riego, sustrato, temperatura y problemas habituales. Cubren 457 de las 1.569 especies del catálogo. El resto del catálogo es sobre todo flora silvestre (robles, pinos, plantas de prado), para la que una ficha de cuidados tiene poco sentido: solo reciben la tarjeta básica.

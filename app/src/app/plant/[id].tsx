@@ -6,7 +6,9 @@ import { CareCard } from '../../components/CareCard';
 import { Card } from '../../components/ui';
 import { isDoubtful } from '../../lib/confidence';
 import { deletePlant, getPlant, listEntries, type Entry, type Plant } from '../../lib/db';
+import { careSheet } from '../../lib/care';
 import { commonName } from '../../lib/names';
+import { familyOf, genusOf } from '../../lib/taxonomy';
 import { plainText } from '../../lib/text';
 import { useTheme } from '../../lib/theme';
 
@@ -78,8 +80,16 @@ export default function PlantScreen() {
                   : 'Especie indicada por ti'}
               {plant.location ? ` · ${plant.location}` : ''}
             </Text>
+            {familyOf(plant.species) ? (
+              <Text style={{ color: t.muted }}>
+                Familia: {familyOf(plant.species)} · Género: <Text style={{ fontStyle: 'italic' }}>{genusOf(plant.species)}</Text>
+              </Text>
+            ) : null}
           </Card>
           <CareCard species={plant.species} doubtful={isDoubtful(plant.confidence)} />
+          {!careSheet(plant.species) ? (
+            <Text style={{ color: t.muted, fontSize: 13 }}>Todavía no hay ficha de cuidados para esta planta.</Text>
+          ) : null}
         </>
       ) : null}
 

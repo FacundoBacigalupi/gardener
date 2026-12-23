@@ -14,6 +14,10 @@ Scientific name → Spanish name. Covers 1,087 of the 1,569 species (69%); the r
 
 Sources: Wikidata, GBIF and manual corrections. Automatic names are not reviewed: some are regional, rare or wrong. It also keeps entries from the previous classifier's species, which do no harm.
 
+## `families.json`
+
+Genus → botanical family, for the 865 genera of the catalog. It feeds the basic card every plant gets ("Family: ..., Genus: ..."), also those without a care sheet. Source: GBIF (public, no key; only genus names are sent), with 18 genera set by hand in `scripts/gbif_families.py` because GBIF does not resolve them without ambiguity.
+
 ## `careSheets.json`
 
 206 sheets by genus (or species, when it differs): light, watering, soil, temperature and common problems. They cover 457 of the 1,569 species in the catalog. The rest of the catalog is mostly wild flora (oaks, pines, meadow plants), for which a care sheet makes little sense: they only get the basic card.
@@ -30,6 +34,7 @@ From `app/`, with Iris's `model.json` and `labels.txt` in a separate folder:
 python scripts/build_data.py <model_folder> src/data   # species + Wikidata
 python scripts/gbif_names.py src/data                  # gaps from GBIF
 python scripts/manual_names.py src/data                # manual corrections
+python scripts/gbif_families.py src/data               # genus -> family
 python scripts/icons.py assets                         # icon (needs Pillow)
 ```
 
