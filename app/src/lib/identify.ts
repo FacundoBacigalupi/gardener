@@ -36,8 +36,8 @@ async function request(url: string, init: RequestInit, what: string): Promise<Re
 async function viaPlantNet(uri: string, key: string, topK: number): Promise<Identification> {
   if (!key.trim()) throw new RemoteError('Falta la clave de Pl@ntNet.');
   const form = new FormData();
-  // React Native sends a file from its uri; the cast is because the web types do not know it.
-  form.append('images', { uri, name: 'plant.jpg', type: 'image/jpeg' } as unknown as Blob);
+  // Expo's fetch rejects React Native's { uri, name, type } parts: it needs a Blob, and a File is one.
+  form.append('images', new File(uri));
   const url = `https://my-api.plantnet.org/v2/identify/all?api-key=${encodeURIComponent(key.trim())}&nb-results=${topK}&lang=es`;
   const r = await request(url, { method: 'POST', body: form }, 'Pl@ntNet');
   if (r.status === 404) throw new RemoteError('Pl@ntNet no reconoce ninguna planta en la foto.');
