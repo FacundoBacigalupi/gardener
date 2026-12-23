@@ -9,7 +9,7 @@ import { AIError, askAI } from '../../lib/ai';
 import { careSheet } from '../../lib/care';
 import { isDoubtful } from '../../lib/confidence';
 import { Gallery, type GalleryPhoto } from '../../components/Gallery';
-import { addEntry, addPhoto, deletePhoto, deletePlant, getPlant, listEntries, listPhotos, updatePlant, type Entry, type Plant, type PlantPhoto } from '../../lib/db';
+import { addEntry, addPhoto, deletePhoto, deletePlant, getPlant, listEntries, listPhotos, updatePlant, updatePlantCover, type Entry, type Plant, type PlantPhoto } from '../../lib/db';
 import { savePhoto } from '../../lib/images';
 import { LOCATIONS } from '../../lib/locations';
 import { commonName, searchSpecies } from '../../lib/names';
@@ -73,6 +73,18 @@ export default function PlantScreen() {
     if (g.id === undefined) return;
     await deletePhoto(g.id);
     setExtra((prev) => prev.filter((x) => x.id !== g.id));
+  };
+
+  const setCover = async (g: GalleryPhoto) => {
+    if (!plant || g.uri === plant.cover_uri) return;
+    // Keep the old cover in the gallery if it is not there under another kind.
+    const old = plant.cover_uri;
+    if (old && !extra.some((x) => x.uri === old) && !entries.some((e) => e.image_uri === old)) {
+      const kept = await addPhoto(plantId, old);
+      setExtra((prev) => [...prev, kept]);
+    }
+    await updatePlantCover(plantId, g.uri);
+    setPlant({ ...plant, cover_uri: g.uri });
   };
 
   const startEdit = () => {
@@ -193,7 +205,7 @@ export default function PlantScreen() {
         {plant ? (
           <>
             {plant.cover_uri ? <Image source={{ uri: plant.cover_uri }} style={s.cover} /> : null}
-            <Gallery photos={gallery} onAdd={addGalleryPhoto} onRemove={removeGalleryPhoto} busy={adding} />
+            <Gallery photos={gallery} onAdd={addGalleryPhoto} onRemove={removeGalleryPhoto} onSetCover={setCover} busy={adding} />
             {editing ? (
               <Card style={{ gap: 8 }}>
                 <Text style={[s.heading, { color: t.text }]}>Editar planta</Text>

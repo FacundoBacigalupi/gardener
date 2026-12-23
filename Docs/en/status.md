@@ -15,7 +15,7 @@ Updated on December 23, 2026. The chat assistant (`llama.rn`) was removed on tha
 - The standalone (`preview`) APK.
 - The plant screen without the chat, and the app after removing `llama.rn`.
 - iOS.
-- The photo gallery (add photos, full-screen viewer, remove): type-checked and bundled, not run on a phone.
+- The photo gallery (add photos, full-screen viewer, remove, choose the cover): type-checked and bundled, not run on a phone.
 - Editing a saved plant (✏️ on the plant screen): type-checked and bundled, not run on a phone.
 - The AI chat (Claude and OpenAI-style) with a real key, including the extra-photo requests and the plant-only rule.
 - Identifying with Pl@ntNet or with the PC server (`scripts/serve.py`) from the app; the server itself was tried from the PC.

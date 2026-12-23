@@ -22,7 +22,7 @@ Android plant identification and care app that runs entirely on the phone by def
 ## Features
 
 - **Plant identification** from a photo, among about 1,570 species
-- **Your plants**, each with its own history; edit the nickname, species and location at any time, and add more photos and see them all
+- **Your plants**, each with its own history; edit the nickname, species and location at any time, and add more photos, see them all and choose the cover
 - **Care sheets** (light, water, soil, temperature and common problems) for the species that have one
 - **Chat about a plant** (optional): with your own Claude key, or any OpenAI-compatible service, with photos; the AI can ask for more photos to help diagnose
 - **Offline**: identification and care sheets work without a connection; the chat needs a connection

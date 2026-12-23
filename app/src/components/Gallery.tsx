@@ -18,11 +18,13 @@ export function Gallery({
   photos,
   onAdd,
   onRemove,
+  onSetCover,
   busy,
 }: {
   photos: GalleryPhoto[];
   onAdd: () => void;
   onRemove: (photo: GalleryPhoto) => void;
+  onSetCover: (photo: GalleryPhoto) => void;
   busy?: boolean;
 }) {
   const t = useTheme();
@@ -84,6 +86,19 @@ export function Gallery({
               <Text style={s.barText}>✕</Text>
             </Pressable>
           </View>
+          {current && current.kind !== 'cover' ? (
+            <Pressable
+              onPress={() => {
+                onSetCover(current);
+                setPage(0);
+                pager.current?.scrollTo({ x: 0, animated: false });
+              }}
+              style={[s.remove, { bottom: insets.bottom + (current.kind === 'added' ? 72 : 16) }]}
+              accessibilityLabel="Usar esta foto como portada"
+            >
+              <Text style={s.barText}>⭐ Usar como portada</Text>
+            </Pressable>
+          ) : null}
           {current?.kind === 'added' ? (
             <Pressable
               onPress={() => {
