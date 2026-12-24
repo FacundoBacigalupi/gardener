@@ -35,9 +35,11 @@ Alternativa local: Android Studio + JDK 17 y `npm run android`.
 Compila el APK `preview` y, cuando termine, sube una etiqueta cuyo mensaje sea su enlace. `.github/workflows/release.yml` lo descarga y lo publica en GitHub con las notas de `.github/release-notes.md`.
 
 ```bash
-git tag -a v1.0.0 -m "<enlace al .apk de expo.dev>"
-git push origin v1.0.0
+git tag -a v1.1.0 -m "<enlace al .apk de expo.dev>"
+git push origin v1.1.0
 ```
+
+El mensaje de la etiqueta tiene que ser exactamente el enlace `https://expo.dev/artifacts/eas/….apk` (`eas build:list --json` lo da como `artifacts.buildUrl`). Actualiza antes `.github/release-notes.md`: todas las releases usan ese archivo. Este paso no cambia la versión de `app.json` ni de `package.json`, así que el APK sigue mostrando la que tengan.
 
 ## ¿Hay que recompilar?
 

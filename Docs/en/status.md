@@ -2,23 +2,25 @@
 
 # Status and TODO
 
-Updated on December 23, 2026. The chat assistant (`llama.rn`) was removed on that date: what was tested about it no longer applies.
+Updated on December 24, 2026. The chat assistant (`llama.rn`) was removed on that date: what was tested about it no longer applies.
 
 ## Tested on a phone (Samsung, Android)
 
 - Adding plants.
 - Iris 9 in the app: right with an azalea (88%), a peace lily (73%) and a snake plant.
 - The care sheet shows on the plant screen.
+- The standalone (`preview`) APK installs and runs.
+- Identifying with Pl@ntNet from the app (with the user's own key). It first failed because Expo's `fetch` rejects React Native's `{ uri }` form part; uploading the photo as a `File` fixed it.
 
 ## Not tested on a phone
 
-- The standalone (`preview`) APK.
 - The plant screen without the chat, and the app after removing `llama.rn`.
 - iOS.
 - The photo gallery (add photos, full-screen viewer, remove, choose the cover): type-checked and bundled, not run on a phone.
 - Editing a saved plant (✏️ on the plant screen): type-checked and bundled, not run on a phone.
 - The AI chat (Claude and OpenAI-style) with a real key, including the extra-photo requests and the plant-only rule.
-- Identifying with Pl@ntNet or with the PC server (`scripts/serve.py`) from the app; the server itself was tried from the PC.
+- The everyday names that Pl@ntNet returns (shown in the results and used as the default nickname).
+- Identifying with the PC server (`scripts/serve.py`) from the app; the server itself was tried from the PC.
 
 ## Ideas and TODO
 
