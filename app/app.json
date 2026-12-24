@@ -3,7 +3,7 @@
     "name": "Gardener",
     "slug": "gardener",
     "scheme": "gardener",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -21,6 +21,7 @@
     },
     "android": {
       "package": "com.gardener.app",
+      "versionCode": 2,
       "adaptiveIcon": {
         "backgroundColor": "#2E7D4F",
         "foregroundImage": "./assets/android-icon-foreground.png",

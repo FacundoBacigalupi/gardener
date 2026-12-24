@@ -39,7 +39,7 @@ git tag -a v1.1.0 -m "<link to the .apk on expo.dev>"
 git push origin v1.1.0
 ```
 
-The tag message must be exactly the `https://expo.dev/artifacts/eas/….apk` link (`eas build:list --json` shows it as `artifacts.buildUrl`). Update `.github/release-notes.md` first: every release uses that file. The version in `app.json` and `package.json` is not bumped by this step, so the APK still reports it.
+The tag message must be exactly the `https://expo.dev/artifacts/eas/….apk` link (`eas build:list --json` shows it as `artifacts.buildUrl`). Update `.github/release-notes.md` first: every release uses that file. Before building the APK, raise `version` in `app.json` and `package.json` and `android.versionCode` in `app.json` (Android only installs over an app with the same or a lower code), so the APK, the tag and the release agree.
 
 ## Do I need to rebuild?
 

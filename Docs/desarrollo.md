@@ -39,7 +39,7 @@ git tag -a v1.1.0 -m "<enlace al .apk de expo.dev>"
 git push origin v1.1.0
 ```
 
-El mensaje de la etiqueta tiene que ser exactamente el enlace `https://expo.dev/artifacts/eas/….apk` (`eas build:list --json` lo da como `artifacts.buildUrl`). Actualiza antes `.github/release-notes.md`: todas las releases usan ese archivo. Este paso no cambia la versión de `app.json` ni de `package.json`, así que el APK sigue mostrando la que tengan.
+El mensaje de la etiqueta tiene que ser exactamente el enlace `https://expo.dev/artifacts/eas/….apk` (`eas build:list --json` lo da como `artifacts.buildUrl`). Actualiza antes `.github/release-notes.md`: todas las releases usan ese archivo. Antes de compilar el APK, sube `version` en `app.json` y `package.json` y `android.versionCode` en `app.json` (Android solo instala encima de una app con el mismo código o uno menor), para que el APK, la etiqueta y la release coincidan.
 
 ## ¿Hay que recompilar?
 
