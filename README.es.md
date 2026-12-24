@@ -14,8 +14,10 @@ App de Android para identificar y cuidar plantas que funciona entero en el telé
 
 <table>
 <tr>
-<td align="center"><img src="Docs/img/identificar.jpg" alt="Alta de una planta: foto de una azalea y especies propuestas con su porcentaje" width="240"><br>Identificación</td>
-<td align="center"><img src="Docs/img/planta.jpg" alt="Un espatifilo con su ficha de cuidados" width="240"><br>Planta y ficha</td>
+<td align="center"><img src="Docs/img/lista.jpg" alt="La lista de plantas, cada una con su foto y su nombre" width="200"><br>Tus plantas</td>
+<td align="center"><img src="Docs/img/identificar.jpg" alt="Alta de una planta: foto de un espatifilo y especies propuestas con nombres coloquiales y confianza" width="200"><br>Identificación</td>
+<td align="center"><img src="Docs/img/planta.jpg" alt="Una planta con su galería de fotos, familia y ficha de cuidados" width="200"><br>Planta, galería y ficha</td>
+<td align="center"><img src="Docs/img/ajustes.jpg" alt="Ajustes: chat con IA opcional con tu propia clave" width="200"><br>Ajustes</td>
 </tr>
 </table>
 

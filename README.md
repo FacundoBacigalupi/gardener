@@ -14,8 +14,10 @@ Android plant identification and care app that runs entirely on the phone by def
 
 <table>
 <tr>
-<td align="center"><img src="Docs/img/identificar.jpg" alt="Adding a plant: photo of an azalea and suggested species with their confidence" width="240"><br>Identification</td>
-<td align="center"><img src="Docs/img/planta.jpg" alt="A peace lily with its care sheet" width="240"><br>Plant and care sheet</td>
+<td align="center"><img src="Docs/img/lista.jpg" alt="The list of plants, each with its photo and name" width="200"><br>Your plants</td>
+<td align="center"><img src="Docs/img/identificar.jpg" alt="Adding a plant: photo of a peace lily and suggested species with everyday names and confidence" width="200"><br>Identification</td>
+<td align="center"><img src="Docs/img/planta.jpg" alt="A plant with its photo gallery, family and care sheet" width="200"><br>Plant, gallery and care sheet</td>
+<td align="center"><img src="Docs/img/ajustes.jpg" alt="Settings: optional AI chat with your own key" width="200"><br>Settings</td>
 </tr>
 </table>
 
