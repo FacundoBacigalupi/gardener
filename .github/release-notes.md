@@ -1,6 +1,10 @@
 **Gardener** ("Jardinero"): a gardening assistant that identifies your plants from a photo. It works entirely on the phone by default, with no accounts, no keys and no cost per use. The interface is in Spanish.
 
-## What's new in v1.1.0
+## About v1.1.1
+
+Same app as v1.1.0, rebuilt with a higher Android version code so it installs over earlier builds. Android's app info shows its version as 1.1.0.
+
+## What's new in v1.1
 
 - **Choose how to identify**: the phone's own model (default), [Pl@ntNet](https://my.plantnet.org/) with your own free key, or a server on your PC over Wi-Fi. If a remote one fails, the phone answers.
 - **"Not sure" levels**: identification shows high, medium or low confidence, measured on test photos, so a doubtful answer is not presented as certain.
